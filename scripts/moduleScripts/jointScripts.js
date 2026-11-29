@@ -8,19 +8,19 @@ export const appSettings = {
     keys: {
         appTheme: localStorage.getItem("settings.appTheme"),
         animations: JSON.parse(localStorage.getItem("settings.animations")),
+        menuGestures: JSON.parse(localStorage.getItem("settings.menuGestures")),
         assistant: JSON.parse(localStorage.getItem("settings.assistant")),
         tehpasSaveHistory: JSON.parse(localStorage.getItem("settings.tehpasSaveHistory")),
-        menuButtonFixed: JSON.parse(localStorage.getItem("settings.menuButtonFixed")),
         prokachaikaSaveCache: JSON.parse(localStorage.getItem("settings.prokachaikaSaveCache")),
     },
     check: function () {
         const defaultSettings = {
             appTheme: "default",
             animations: true,
+            menuGestures: true,
             assistant: true,
             tehpasSaveHistory: false,
-            menuButtonFixed: false,
-            prokachaikaSaveCache: false,
+            prokachaikaSaveCache: true,
         };
         for (let key in this.keys) {
             if (!isExists(this.keys[key])) {
@@ -46,7 +46,7 @@ export async function createModuleHeader(moduleName, moduleID, parentDiv) {
     const shareModuleButton = createElement(container, "button", {id: "shareModuleButton"});
     createElement(shareModuleButton, "img", {id: "shareModuleButtonImg", src: "./assets/share.svg"});
     shareModuleButton.onclick = function () {
-        scrollController.disableBodyScrolling().then();
+        scrollController.disableScroll(true).then();
         share("Поделиться разделом", {module: moduleID}, "DrillMate - " + moduleName);
     }
 
@@ -69,13 +69,13 @@ export function appAlert(alertHeader, alertText) {
 
     const closeButton = createElement(itemsContainer, "button", {}, "Закрыть");
 
-    scrollController.disableBodyScrolling().then();
+    scrollController.disableScroll(true).then();
     animateElement(alertContainer, ["popUp_open_start"], ["popUp_open_end"]).then();
     return new Promise(resolve => {
         closeButton.onclick = function () {
             animateElement(alertContainer, ["popUp_close_start"], ["popUp_close_end"]).then(async () => {
                 alertContainer.remove();
-                await scrollController.enableBodyScrolling().then();
+                await scrollController.enableScroll().then();
                 resolve();
             });
         }
@@ -110,7 +110,7 @@ export function appDialog(dialogHeader, dialogText, buttonsObject) {
 
     const buttonsContainer = createElement(itemsContainer, "div", {class: "buttonsContainer"});
 
-    scrollController.disableBodyScrolling().then();
+    scrollController.disableScroll(true).then();
     animateElement(dialogContainer, ["popUp_open_start"], ["popUp_open_end"]).then();
 
     return new Promise(resolve => {
@@ -119,7 +119,7 @@ export function appDialog(dialogHeader, dialogText, buttonsObject) {
             dialogButton.onclick = function () {
                 animateElement(dialogContainer, ["popUp_close_start"], ["popUp_close_end"]).then(async () => {
                     dialogContainer.remove();
-                    await scrollController.enableBodyScrolling();
+                    await scrollController.enableScroll();
                     resolve(dialogButton.value);
                 });
             }
@@ -143,7 +143,7 @@ export function share(shareHeaderText, URLParams, shareText) {
     }
     const tgShareButton = createElement(shareItemsContainer, "img", {id: "tgShareButton", src: "./assets/share/tg.png"});
     tgShareButton.onclick = function () {
-        window.open("https://t.me/share/url/?text=" + shareText + "&url=" + encodeURIComponent(URLInput.value), "_blank");
+        window.open("tg://msg_url?url=" + encodeURIComponent(URLInput.value) + "&text=" + shareText + "", "_blank");
     }
     const copyURLButton = createElement(shareItemsContainer, "button", {id: "copyURLButton"}, "Скопировать ссылку");
     copyURLButton.onclick = function () {
@@ -158,48 +158,56 @@ export function share(shareHeaderText, URLParams, shareText) {
     closeButton.onclick = function () {
         animateElement(shareContainer, ["popUp_close_start"], ["popUp_close_end"]).then(() => {
             shareContainer.remove();
-            scrollController.enableElementScrolling();
+            scrollController.enableElementScroll();
         });
     }
     animateElement(shareContainer, ["popUp_open_start"], ["popUp_open_end"]).then();
 }
 
 export const scrollController = {
+    overlay: document.querySelector("#overlay"),
     scrollPos: 0,
-    workElement: null,
+    disabledElement: null,
     fakeBody: document.querySelector("#fakeBody"),
-    disableBodyScrolling() {
-        return new Promise(resolve => {
+    disabled: null,
+    disableScroll: function (allMode, gesturesEnabled){
+        return new Promise(async resolve => {
             this.scrollPos = window.scrollY;
-            document.body.style.overflowY = "hidden";
-            document.body.style.top = this.scrollPos + "px";
-            moduleVar.ignoreMenuControllerGestures = true;
-            animateElement(this.fakeBody, ["blur_start"], ["blur_end"]).then(() => {
+            allMode ? this.overlay.classList.replace("overlay", "overlay_all") : this.overlay.classList.replace("overlay_all", "overlay");
+            moduleVar.ignoreMenuControllerGestures = !gesturesEnabled;
+            document.body.classList.add("body_scrollDisabled");
+            if(this.disabled){
                 resolve();
-            });
+            } else {
+                animateElement(this.overlay, ["overlay_show_start"], ["overlay_show_end"]).then(() => {
+                    this.disabled = true;
+                    resolve();
+                });
+            }
         });
     },
-    enableBodyScrolling() {
+    enableScroll: function (){
         return new Promise(resolve => {
-            document.body.style.overflowY = "scroll";
             window.scrollTo(0, this.scrollPos);
             moduleVar.ignoreMenuControllerGestures = false;
-            animateElement(this.fakeBody, ["unblur_start"], ["unblur_end"]).then(() =>{
+            document.body.classList.remove("body_scrollDisabled");
+            animateElement(this.overlay, ["overlay_hide_start"], ["overlay_hide_end"]).then(() => {
+                this.disabled = false;
                 resolve();
             });
         });
     },
-    disableElementScrolling(element) {
-        this.workElement = element;
+    disableElementScroll(element) {
+        this.disabledElement = element;
         moduleVar.ignoreMenuControllerGestures = true;
-        animateElement(this.workElement, ["blur_start"], ["blur_end"]).then();
+        animateElement(this.disabledElement, ["blurElement_start"], ["blurElement_end"]).then();
     },
-    enableElementScrolling() {
-        if (isExists(this.workElement)) {
-            animateElement(this.workElement, ["unblur_start"], ["unblur_end"]).then();
-            this.workElement = null;
+    enableElementScroll() {
+        if (isExists(this.disabledElement)) {
+            animateElement(this.disabledElement, ["unblurElement_start"], ["unblurElement_end"]).then();
+            this.disabledElement = null;
         } else {
-            this.enableBodyScrolling().then();
+            this.enableScroll().then();
         }
     },
 };
@@ -270,42 +278,35 @@ export function createElement(container, elementName, elementAttributes, strings
 }
 
 export function animateElement(element, startAnimClass, endAnimClass, skipEnd) {
-    let classes = Array.from(element.classList);
-    classes.forEach((key) => {
-        if (key.includes("_end")) {
-            element.classList.remove(key);
-        }
-    });
+    removeClassByKey(element, "_end");
 
     return new Promise(function (resolve) {
         if (appSettings.keys.animations) {
-            startAnimClass.forEach((animClass) => {
-                element.classList.add(animClass);
-            });
+            element.classList.add(...startAnimClass);
 
             element.addEventListener("animationend", function animationendListener() {
                 element.removeEventListener("animationend", animationendListener);
-                classes = Array.from(element.classList);
-                classes.forEach((key) => {
-                    if (key.includes("_start")) {
-                        element.classList.remove(key);
-                    }
-                });
+                removeClassByKey(element, "_start");
 
-                endAnimClass.forEach((endClass) => {
-                    element.classList.add(endClass);
-                });
+                element.classList.add(...endAnimClass);
                 resolve(true);
             });
         } else {
             if (!skipEnd) {
-                endAnimClass.forEach((endClass) => {
-                    element.classList.add(endClass);
-                });
+                element.classList.add(...endAnimClass);
             }
             resolve(false);
         }
     });
+
+    function removeClassByKey(element, keyIncludes){
+        const classes = Array.from(element.classList);
+        classes.forEach((key) => {
+            if (key.includes(keyIncludes)) {
+                element.classList.remove(key);
+            }
+        });
+    }
 }
 
 function addOptionsToSelect(select, optionsArray) {
@@ -349,8 +350,8 @@ export class singleRangeInput {
         });
         const rangeOutput = createElement(container, "output", {for: rangeInput.id});
 
-        rangeInput.addEventListener("input", () => {
-            moduleVar.ignoreMenuControllerGestures = true;
+        rangeInput.addEventListener("input", (event) => {
+            moduleVar.ignoreMenuControllerGestures = event.isTrusted;
             const rangeInputValue = tryFormatToNumber(rangeInput.value);
             rangeOutput.value = "-" + rangeInputValue.toFixed(1);
             const pMaxPx = (rangeInputValue - rangeStart) / (rangeEnd - rangeStart) * bar.clientWidth;
@@ -402,8 +403,8 @@ export class doubleRangeInput {
         });
         const maxOutput = createElement(container, "output", {for: maxInput.id});
 
-        minInput.addEventListener("input", () => {
-            moduleVar.ignoreMenuControllerGestures = true;
+        minInput.addEventListener("input", (event) => {
+            moduleVar.ignoreMenuControllerGestures = event.isTrusted;
             const minInputValue = tryFormatToNumber(minInput.value);
             const maxInputValue = tryFormatToNumber(maxInput.value);
             if (minInputValue - rangeStep < maxInputValue - minimalRange) {
@@ -418,8 +419,8 @@ export class doubleRangeInput {
             moduleVar.ignoreMenuControllerGestures = false;
         });
 
-        maxInput.addEventListener("input", () => {
-            moduleVar.ignoreMenuControllerGestures = true;
+        maxInput.addEventListener("input", (event) => {
+            moduleVar.ignoreMenuControllerGestures = event.isTrusted;
             const minInputValue = tryFormatToNumber(minInput.value);
             const maxInputValue = tryFormatToNumber(maxInput.value);
             if (maxInputValue + rangeStep > minInputValue + minimalRange) {

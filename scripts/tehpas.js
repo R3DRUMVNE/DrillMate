@@ -773,7 +773,7 @@ function setReadedData(JSONString) {
 }
 
 function showFileSaveDialog() {
-    scrollController.disableBodyScrolling().then();
+    scrollController.disableScroll(true).then();
     const fileSaveContainer = createElement(document.body, "div", {
         id: "fileSaveContainer",
         class: "unPadContainer popUp"
@@ -803,7 +803,7 @@ function showFileSaveDialog() {
 
     const closeButton = createElement(buttonsContainer, "button", {id: "closeButton"}, "Закрыть");
     closeButton.onclick = function () {
-        scrollController.enableBodyScrolling().then();
+        scrollController.enableScroll().then();
         fileSaveContainer.remove();
     }
 

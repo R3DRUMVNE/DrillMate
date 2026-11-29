@@ -7,6 +7,9 @@
         margin: 0 !Important;
         height: 100% !Important;
         width: 100% !Important;
+
+        -webkit-print-color-adjust: exact !Important; /* Chrome, Safari, Edge */
+        print-color-adjust: exact !Important;         /* (Firefox и др.) */
     }
 
     #fakeBody,

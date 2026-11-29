@@ -13,6 +13,12 @@ html, body {
     -webkit-tap-highlight-color: transparent;
     -webkit-touch-callout: none;
     scrollbar-gutter: stable;
+    touch-action: pan-y;
+    overscroll-behavior-x: none;
+}
+
+.body_scrollDisabled{
+    overflow-y: hidden;
 }
 
 #fakeBody {
@@ -23,33 +29,6 @@ html, body {
     position: relative;
     z-index: 2;
     padding: 0;
-}
-.blur_start{
-    filter: blur(0);
-    pointer-events: none !important;
-    animation: blur 0.3s linear;
-}
-.blur_end{
-    filter: blur(2px);
-    pointer-events: none !important;
-}
-
-.unblur_start{
-    filter: blur(2px);
-    pointer-events: none;
-    animation: blur 0.3s linear reverse;
-}
-.unblur_end{
-    filter: blur(0);
-}
-
-@keyframes blur {
-    from{
-        filter: blur(0);
-    }
-    to{
-        filter: blur(2px);
-    }
 }
 
 .defaultContainer,
@@ -189,6 +168,7 @@ select {
     box-shadow: 0 4px 4px var(--shadow), inset 0 0 0 0 var(--noShadow);
     border-bottom-right-radius: 17px;
     border-bottom-left-radius: 17px;
+    touch-action: none;
 }
 
 .programHeader_startAnim{
@@ -246,7 +226,7 @@ select {
     border-radius: 5px;
     background-color: white;
     filter: drop-shadow(0 2px 2px var(--shadow));
-    transition: transform 0.5s linear;
+    transition: transform 0.3s linear;
 }
 
 .menuButtonLine:before,
@@ -258,7 +238,7 @@ select {
     height: 5px;
     border-radius: 5px;
     background-color: white;
-    transition: transform 0.5s linear, opacity 0.6s linear;
+    transition: transform 0.3s linear, opacity 0.3s linear;
 }
 
 .menuButtonLine:before{
@@ -282,35 +262,6 @@ select {
     transform: rotate(90deg) translate(-75%, 0%)
 }
 
-.menuButtonFixed {
-    position: absolute;
-    top: 86dvh;
-    right: 10px;
-    width: 46px;
-    height: 46px;
-    padding: 10px 9px 10px 9px;
-    box-shadow: 0 0 8px 4px var(--shadow), inset 0 0 0 0 var(--noShadow);
-    border-radius: 100%;
-    opacity: 0;
-}
-
-.menuButtonFixed_start{
-    opacity: 0;
-    animation: menuButtonFixed 0.3s ease-in;
-}
-.menuButtonFixed_end{
-    opacity: 0.8;
-}
-
-@keyframes menuButtonFixed {
-    from{
-        opacity: 0;
-    }
-    to{
-        opacity: 0.8;
-    }
-}
-
 main {
     display: flex;
     flex-direction: column;
@@ -318,103 +269,52 @@ main {
     max-height: max-content;
     grid-area: fragment;
     padding: 10px;
-    z-index: 49;
+    z-index: 47;
     position: relative;
     min-height: 100%;
     box-sizing: border-box;
 }
 
-.menu{
+.mainMenu{
     position: absolute;
-    display: grid;
-    padding: 0 7px 10px 7px;
-    z-index: 4001;
-    box-sizing: border-box;
+    top: 0;
+    padding: 64px 10px 10px 10px;
+    z-index: 49;
 }
 
 /*стартовая анимация при входе в приложение*/
-.menuController_init_startAnim{
+.mainMenu_show_start,
+.module_show_start{
     opacity: 0;
     pointer-events: none;
-    animation: menuController 0.3s linear reverse;
+    animation: opacity 0.2s linear;
 }
-.menuController_init_endAnim{
+.mainMenu_show_end,
+.module_show_end{
     opacity: 1;
 }
 
-@keyframes menuController {
+@keyframes opacity {
     from{
-        opacity: 1;
-    }
-    to{
         opacity: 0;
     }
-}
-
-.menu_hide_startAnim{
-    transform: translateX(0);
-    pointer-events: none;
-    animation: menu_toggle 0.25s linear;
-}
-.menu_hide_endAnim{
-    transform: translateX(100%);
-    display: none;
-}
-
-.menu_show_startAnim{
-    transform: translateX(100%);
-    pointer-events: none;
-    animation: menu_toggle 0.25s linear reverse;
-}
-.menu_show_endAnim{
-    transform: translateX(0);
-}
-
-@keyframes menu_toggle {
-    from{
-        transform: translateX(0);
-    }
     to{
-        transform: translateX(100%);
+        opacity: 1;
     }
 }
 
-.module_hide_startAnim{
-    transform: translateX(0);
+.mainMenu_hide_start,
+.module_hide_start{
+    opacity: 1;
     pointer-events: none;
-    animation: module_toggle 0.25s linear;
+    animation: opacity 0.2s linear reverse;
 }
-.module_hide_endAnim{
-    transform: translateX(-100%);
-    display: none !important;
-}
-
-.module_show_startAnim{
-    transform: translateX(-100%);
-    pointer-events: none;
-    animation: module_toggle 0.25s linear reverse;
-}
-.module_show_endAnim{
-    transform: translateX(0);
+.mainMenu_hide_end,
+.module_hide_end{
+    opacity: 0;
 }
 
-@keyframes module_toggle {
-    from{
-        transform: translateX(0);
-    }
-    to{
-        transform: translateX(-100%);
-    }
-}
-
-.module_hide_endAnim > #assistantContainer > #assistantImage,
-.module_hide_endAnim > #assistantContainer > #assistantText,
-.module_hide_endAnim > #assistantContainer > #inputBlock > .buttonsContainer > .startButton > .liquid_animate:before,
-.module_hide_endAnim > #assistantContainer > #inputBlock > .buttonsContainer > .startButton > .liquid_animate:after{
-    animation-play-state: paused;
-}
-
-.menuOption {
+.mainMenu > .menuOption {
     display: grid;
     grid-template-columns: max-content 1fr;
     grid-template-rows: max-content max-content;
@@ -427,23 +327,17 @@ main {
     background-color: var(--primaryColor);
     box-shadow: 0 4px 4px 0 var(--shadow), inset 0 0 0 0 var(--noShadow);
     border-radius: 17px;
-    transition: box-shadow 0.3s, background-color 0.3s;
     cursor: pointer;
 }
 
-.menuOption_active{
-    pointer-events: none;
-    background-color: var(--button);
-}
-
-.menuOption > .image {
+.mainMenu > .menuOption > .image {
     grid-area: ico;
     width: 35px;
     height: auto;
     filter: drop-shadow(0 2px 2px var(--shadow));
 }
 
-.menuOption > .header {
+.mainMenu > .menuOption > .header {
     grid-area: header;
     justify-self: start;
     align-self: center;
@@ -453,12 +347,137 @@ main {
     font-size: 20px;
 }
 
-.menuOption > .description {
+.mainMenu > .menuOption > .description {
     grid-area: description;
     padding: 0;
     max-height: max-content;
     font-style: italic;
     word-wrap: break-word;
+}
+
+.menuNavBar{
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: min(60%, 230px);
+    padding: 64px 10px 10px 10px;
+    z-index: 49;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-bottom-left-radius: 20px;
+    background-color: var(--primaryColor);
+    box-shadow: 0 4px 4px 0 var(--shadow), inset 0 0 0 0 var(--noShadow);
+    touch-action: pan-y;
+
+    --menuHidden: 100%;
+    --menuShown: 0%;
+}
+
+.menuNavBar > .menuOption > .image {
+    grid-area: ico;
+    width: 32px;
+    height: auto;
+    filter: drop-shadow(0 2px 2px var(--shadow));
+}
+
+.menuHr{
+    width: 100%;
+    height: max-content;
+    background-color: var(--primaryText);
+}
+
+.menuNavBar > .menuOption{
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    grid-template-areas:
+        "ico header";
+    gap: 10px;
+    box-sizing: border-box;
+    padding: 5px 10px 5px 10px;
+    background-color: var(--button);
+    box-shadow: 0 4px 4px 0 var(--shadow), inset 0 0 0 0 var(--noShadow);
+    border-radius: 10px;
+    cursor: pointer;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.menuNavBar > .menuOption_active{
+    outline: 1px solid var(--primaryText);
+    outline-offset: 1px;
+}
+
+.menuNavBar > .menuOption > .description {
+    display: none;
+}
+
+.menuNavBar_show_start{
+    transform: translateX(var(--menuHidden));
+    pointer-events: none;
+    animation: navbar_show 0.2s linear;
+}
+.menuNavBar_show_end{
+    --gestureTransform: 0%;
+}
+
+@keyframes navbar_show {
+    from{
+        transform: translateX(var(--menuHidden));
+        pointer-events: none;
+    }
+    to{
+        transform: translateX(var(--menuShown));
+    }
+}
+
+.menuNavBar_hide_start{
+    transform: translateX(var(--menuShown));
+    pointer-events: none;
+    animation: navbar_show 0.2s linear reverse;
+}
+.menuNavBar_hide_end{
+    transform: translateX(var(--menuHidden));
+    --gestureTransform: var(--menuHidden);
+}
+
+.menuNavBar_gesture_move{
+    transform: translateX(var(--gestureTransform));
+}
+
+.menuNavBar_gestureShow_start{
+    animation: gestureShow 0.2s linear;
+}
+
+.menuNavBar_gestureHide_start{
+    animation: gestureHide 0.2s linear;
+}
+
+@keyframes gestureShow {
+    from{
+        transform: translateX(var(--gestureTransform));
+    }
+    to{
+        transform: translateX(var(--menuShown));
+    }
+}
+
+@keyframes gestureHide {
+    from{
+        transform: translateX(var(--gestureTransform));
+    }
+    to{
+        transform: translateX(var(--menuHidden));
+    }
+}
+
+/*пауза анимации при открытии меню*/
+.module_hide_endAnim > #assistantContainer > #assistantImage,
+.module_hide_endAnim > #assistantContainer > #assistantText,
+.module_hide_endAnim > #assistantContainer > #inputBlock > .buttonsContainer > .startButton > .liquid_animate:before,
+.module_hide_endAnim > #assistantContainer > #inputBlock > .buttonsContainer > .startButton > .liquid_animate:after{
+    animation-play-state: paused;
 }
 
 #moduleHeader {
@@ -642,11 +661,81 @@ main {
 .singleRangeInputContainer > output{
     position: absolute;
     bottom: -27px;
-    transition: left 0.3s;
+    transition: left 0.2s;
 }
 
 .invertColors{
     filter: drop-shadow(0 2px 2px var(--shadow)) invert(80%) !important;
+}
+
+/*=================== overlay==================*/
+
+.overlay,
+.overlay_all{
+    z-index: 48;
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: 100vh;
+}
+.overlay_all{
+    z-index: 51;
+}
+
+.overlay_show_start{
+    opacity: 0;
+    animation: overlay_show 0.2s linear;
+}
+.overlay_show_end{
+    opacity: 1;
+    background: rgba(0,0,0,0.2);
+    backdrop-filter: blur(3px);
+}
+
+.overlay_hide_start{
+    opacity: 1;
+    background: rgba(0,0,0,0.2);
+    backdrop-filter: blur(3px);
+    animation: overlay_show 0.2s linear reverse;
+}
+.overlay_hide_end{
+    display: none;
+}
+
+@keyframes overlay_show {
+    from{
+        opacity: 0;
+    }
+    to{
+        opacity: 1;
+        background: rgba(0,0,0,0.2);
+        backdrop-filter: blur(3px);
+    }
+}
+
+.blurElement_start{
+    pointer-events: none !important;
+    animation: blurElement 0.2s linear;
+}
+.blurElement_end{
+    filter: blur(3px);
+    overflow-y: hidden;
+    pointer-events: none !important;
+}
+
+.unblurElement_start{
+    filter: blur(3px);
+    overflow-y: hidden;
+    pointer-events: none;
+    animation: blurElement 0.2s linear reverse;
+}
+
+@keyframes blurElement {
+    to{
+        filter: blur(3px);
+        overflow-y: hidden;
+    }
 }
 
 /*=====================alert===================*/
@@ -797,7 +886,7 @@ main {
     width: 40px;
     border-radius: 10px;
     box-shadow: 0 4px 4px var(--shadow), inset 0 0 0 0 var(--noShadow);
-    transition: box-shadow 0.3s;
+    transition: box-shadow 0.2s;
     cursor: pointer;
 }
 
@@ -844,7 +933,7 @@ main {
     height: auto;
     border-radius: 10px;
     box-shadow: 0 4px 4px var(--shadow), inset 0 0 0 0 var(--noShadow);
-    transition: box-shadow 0.3s;
+    transition: box-shadow 0.2s;
 }
 
 .getItemButton:hover {
@@ -879,7 +968,7 @@ button {
     font-size: inherit;
     text-shadow: inherit;
     box-shadow: 0 4px 4px var(--shadow), inset 0 0 0 0 var(--noShadow);
-    transition: box-shadow 0.3s;
+    transition: box-shadow 0.2s;
     border-radius: 10px;
     padding: 7px 12px 7px 12px;
 }
@@ -969,12 +1058,12 @@ input[type="checkbox"] {
     width: 47px;
     height: 31px;
     border-radius: 30px;
-    transition: 0.3s background-color ease-in-out;
+    transition: 0.2s background-color ease-in-out;
     box-shadow: 0 4px 4px var(--shadow);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     pointer-events: inherit;
-    transition: opacity 0.3s;
+    transition: opacity 0.2s;
 }
 
 input[type="checkbox"]:before{
@@ -987,7 +1076,7 @@ input[type="checkbox"]:before{
     background-color: var(--switchCircle);
     border-radius: 100%;
     box-shadow: 0 4px 4px var(--shadow), inset 0 -1px 2px var(--shadow);
-    transition: 0.3s left cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    transition: 0.2s left cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
 
 input[type="checkbox"]:checked:before{
@@ -1020,7 +1109,7 @@ label.radioLabel {
     flex-grow: 1;
     box-sizing: border-box;
     padding: 12px 7px 12px 7px;
-    transition: background-color 0.3s, box-shadow 0.3s;
+    transition: background-color 0.2s, box-shadow 0.2s;
     align-content: center;
     height: min-content;
 }
@@ -1038,4 +1127,28 @@ label.radioLabel {
     --greatPump: none;
     --waterButtonBefore: none;
     --waterButtonAfter: none;
+}
+
+/*===========grid-areas=========*/
+
+.menuNavBar > .menuHr{
+    grid-area: menuHr;
+}
+#schetovod{
+    grid-area: schetovod;
+}
+#daicamlock{
+    grid-area: daicamlock;
+}
+#tehpas{
+    grid-area: tehpas;
+}
+#prokachaika{
+    grid-area: prokachaika;
+}
+#donate{
+    grid-area: donate;
+}
+#settingsInfo{
+    grid-area: settingsInfo;
 }

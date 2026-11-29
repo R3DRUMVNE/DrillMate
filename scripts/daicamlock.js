@@ -41,7 +41,7 @@ function createOutputBlock(blockDiv) {
     const shareCamlockbutton = createElement(answerContainer, "button", {id: "shareCamlockbutton"});
     createElement(shareCamlockbutton, "img", {id: "shareModuleButtonImg", src: "./assets/share.svg"});
     shareCamlockbutton.onclick = function () {
-        scrollController.disableBodyScrolling().then();
+        scrollController.disableScroll(true).then();
         share("Поделиться камлоком", {module: "daicamlock", camlock: moduleVar.currentCamlock.type + "-" + moduleVar.currentCamlock.size}, "Камлок " + moduleVar.currentCamlock.type + "-" + moduleVar.currentCamlock.size);
     }
 }

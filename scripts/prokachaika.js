@@ -256,7 +256,7 @@ function createAdditionalPanel(container) {
 }
 
 function openCompareList() {
-    scrollController.disableBodyScrolling().then();
+    scrollController.disableScroll(true).then();
 
     moduleVar.compareList.refreshPumpInfo();
 
@@ -345,7 +345,7 @@ function openCompareList() {
         return new Promise(resolve => {
             animateElement(compareListContainer, ["popUp_close_start"], ["popUp_close_end"]).then(() => {
                 compareListContainer.remove();
-                scrollController.enableBodyScrolling().then(() => {
+                scrollController.enableScroll().then(() => {
                     resolve();
                 });
             });
@@ -450,7 +450,7 @@ function openPumpInfo(modelName) {
 
     !isExists(document.querySelector("#ignoreStaticFlowrateCheckbox")) || document.querySelector("#ignoreStaticFlowrateCheckbox").checked ? delete pumpInfo.maxPressureWithStatic : null;
 
-    scrollController.disableBodyScrolling().then();
+    scrollController.disableScroll(true).then();
     const pumpInfoContainer = createElement(document.body, "div", {
         id: "pumpInfoContainer",
         class: "unPadContainer popUp"
@@ -477,7 +477,7 @@ function openPumpInfo(modelName) {
     if (pumpInfo.pumpControl !== "Нет" && pumpInfo.accumulator !== "Нет" && pumpInfo.pumpControl !== "Частотное") {
         const relayHAButton = createElement(pumpInfoButtons, "button", {id: "relayHAButton"}, moduleVar.prokachaikaStringList);
         relayHAButton.onclick = function () {
-            scrollController.disableElementScrolling(pumpInfoContainer);
+            scrollController.disableElementScroll(pumpInfoContainer);
             isExists(pumpInfo.maxPressureWithStatic) ? openRelayHASettings(pumpInfo.maxPressureWithStatic - 0.2) : openRelayHASettings(pumpInfo.maxPressure * 0.9);
         }
     }
@@ -511,7 +511,7 @@ function openPumpInfo(modelName) {
 
     const shareButton = createElement(pumpInfoControls, "button", {id: "shareButton"}, moduleVar.prokachaikaStringList);
     shareButton.onclick = function () {
-        scrollController.disableElementScrolling(pumpInfoContainer);
+        scrollController.disableElementScroll(pumpInfoContainer);
         share("Поделиться насосом", {
             module: "prokachaika",
             pumpModel: modelName.trim()
@@ -546,7 +546,7 @@ function openPumpInfo(modelName) {
     pI_closeButton.onclick = function () {
         updateURL({module: "prokachaika"});
         animateElement(pumpInfoContainer, ["popUp_close_start"], ["popUp_close_end"]).then(() => {
-            scrollController.enableBodyScrolling().then();
+            scrollController.enableScroll().then();
             pumpInfoContainer.remove();
         });
     }
@@ -598,7 +598,7 @@ function openRelayHASettings(maxPressure) {
     const rHA_closeButton = createElement(itemsContainer, "button", {id: "rHA_closeButton"}, moduleVar.prokachaikaStringList);
     rHA_closeButton.onclick = function () {
         animateElement(relayHAContainer, ["popUp_close_start"], ["popUp_close_end"]).then(() => {
-            scrollController.enableElementScrolling();
+            scrollController.enableElementScroll();
             relayHAContainer.remove();
         });
     }

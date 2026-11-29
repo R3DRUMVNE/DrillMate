@@ -434,7 +434,7 @@
       "accumulator": "19"
     },
     "Gidrox PKJ-802IA": {
-      "image": "aassets/prokachaika/g-802ia.png",
+      "image": "assets/prokachaika/g-802ia.png",
       "pumpType": "Центробежный",
       "pumpControl": "Релейное",
       "bodyMaterial": "Чугун",
