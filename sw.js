@@ -1,6 +1,6 @@
 const CACHES = [
     {
-        name: "drillmate_Cache(sw-1.4.1)",
+        name: "drillmate_Cache(sw-1.5.0)",
         list: [
             ".",
             "./index.html",
@@ -172,7 +172,7 @@ self.addEventListener("activate", async () => {
 });
 
 self.addEventListener("fetch", event => {
-    event.respondWith(caches.match(event.request).then(cachedResponse => {
+    event.respondWith(caches.match(event.request,  {ignoreSearch: true}).then(cachedResponse => {
         return cachedResponse || fetch(event.request);
     }));
 });

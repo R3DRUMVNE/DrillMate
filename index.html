@@ -29,16 +29,15 @@
         <header id="programHeader" class="programHeader">
             <img src="assets/favicons/favicon_72-72.png" alt="menu" id="logo">
             <span id="programName">DrillMate</span>
-            <button id="settingsInfoButton" class="programHeaderButton"><img src="./assets/settingsInfo.svg" alt="settingsInfo"
-                                                                             class="imgButton"></button>
-            <button id="menuButton" class="programHeaderButton menuButtonClassic">
+            <button id="menuButton" disabled class="programHeaderButton menuButtonClassic">
                 <span class="menuButtonLine"></span>
             </button>
         </header>
         <main>
-            <nav id="menu" class="menu menu_hide_endAnim"></nav>
-            <article id="moduleContainer" class="module_hide_endAnim"></article>
+            <article id="moduleContainer" class="module_hide_end"></article>
         </main>
+        <nav id="menu" class="mainMenu mainMenu_hide_end"></nav>
+        <div id="overlay" class="overlay overlay_hide_end"></div>
     </div>
 </div>
 <script type="module" src="./scripts/main.js"></script>

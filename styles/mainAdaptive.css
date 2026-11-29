@@ -8,17 +8,16 @@
         background-color: var(--secondaryColor);
     }
 
-    main{
-        overflow-x: hidden;
-    }
-
-    .menu{
-        justify-content: center;
-        gap: 10px;
-        grid-template-columns: 1fr;
+    .mainMenu{
+        display: grid;
+        grid-template-areas:
+            "schetovod"
+            "daicamlock"
+            "tehpas"
+            "prokachaika";
         grid-auto-rows: 1fr;
-
-        background-color: var(--secondaryColor);
+        gap: 10px;
+        box-sizing: border-box;
     }
 
 }
@@ -33,21 +32,26 @@
         background-color: var(--secondaryColor);
     }
 
-    main{
-        overflow-x: hidden;
-    }
-
-    .menu{
-        width: min(580px, 100%);
+    .mainMenu{
+        display: grid;
+        grid-template-areas:
+            "schetovod daicamlock"
+            "tehpas prokachaika";
+        width: min(550px, 100%);
+        box-sizing: border-box;
         justify-self: center;
         justify-content: center;
         gap: 10px;
         grid-template-columns: 1fr 1fr;
         grid-auto-rows: 1fr;
     }
+
+    .menuNavBar{
+        width: min(45%, 250px);;
+    }
 }
 
-@media screen and (min-width: 768px) and (max-width: 1023px){
+@media screen and (min-width: 768px){
     #fakeBody{
         background-color: unset;
     }
@@ -66,102 +70,101 @@
 
     #mainWindow {
         width: 768px;
-        position: absolute;
-        top: 0;
-        left: 50%;
-        transform: translate(-50%);
+        margin: 0 auto;
         background-color: transparent;
     }
 
-    main{
-        overflow-x: hidden;
-    }
-
-    .menu{
-        width: min(580px, 100%);
+    .mainMenu{
+        display: grid;
+        grid-template-areas:
+            "schetovod daicamlock"
+            "tehpas prokachaika";
+        width: min(550px, 100%);
+        box-sizing: border-box;
+        justify-self: center;
         justify-content: center;
         gap: 10px;
         grid-template-columns: 1fr 1fr;
         grid-auto-rows: 1fr;
     }
-}
 
-@media screen and (min-width: 1024px){
-    #fakeBody{
-        background-color: unset;
-    }
-
-    div.background {
-        background: radial-gradient(var(--secondaryColor), var(--primaryColor));
-        background-size: 600% 600%;
-        animation: gradient 10s ease infinite;
-        background-attachment: fixed;
+    .menuNavBar{
         position: fixed;
-        z-index: 1;
-        width: 100%;
-        height: 100%;
-        margin: 0;
-    }
-
-    #mainWindow {
-        width: 1024px;
-        position: absolute;
         top: 0;
         left: 50%;
-        transform: translate(-50%);
-        background-color: transparent;
-    }
-
-    main{
+        width: 450px;
+        padding: 64px 10px 10px 10px;
+        z-index: 49;
         display: grid;
-        grid-template-columns: 290px 1fr;
-        gap: 10px;
-        align-items: start;
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+            "schetovod daicamlock"
+            "tehpas prokachaika"
+            "menuHr menuHr"
+            "donate settingsInfo";
+        touch-action: pan-y;
+
+        --menuHidden: -100%;
+        --menuShown: 0%;
     }
 
-    .menu{
-        justify-content: center;
-        display: grid;
-        grid-template-columns: 1fr;
-        grid-auto-rows: 1fr;
-        gap: 10px;
-        position: sticky;
-        top: 64px;
-        margin: 0;
-        padding: 0;
-    }
-
-    .module_hide_startAnim{
-        opacity: 1;
+    .menuNavBar_show_start{
+        transform: translate(-50%, var(--menuHidden));
         pointer-events: none;
-        animation: module_toggle_desktop 0.25s linear;
+        animation: navbar_show 0.2s linear;
     }
-    .module_hide_endAnim{
-        opacity: 0;
-        display: none;
-    }
-
-    .module_show_startAnim{
-        opacity: 0;
-        pointer-events: none;
-        animation: module_toggle_desktop 0.25s linear reverse;
-    }
-    .module_show_endAnim{
-        opacity: 1;
-        pointer-events: auto;
+    .menuNavBar_show_end{
+        --gestureTransform: 0%;
     }
 
-    @keyframes module_toggle_desktop {
+    @keyframes navbar_show {
         from{
-            opacity: 1;
+            transform: translate(-50%, var(--menuHidden));
+            pointer-events: none;
         }
         to{
-            opacity: 0;
+            transform: translate(-50%, var(--menuShown));
         }
     }
 
-    #menuButton {
-        display: none;
+    .menuNavBar_hide_start{
+        transform: translate(-50%, var(--menuShown));
+        pointer-events: none;
+        animation: navbar_show 0.2s linear reverse;
+    }
+    .menuNavBar_hide_end{
+        transform: translate(-50%, var(--menuHidden));
+        --gestureTransform: var(--menuHidden);
+    }
+
+    .menuNavBar_gesture_move{
+        transform: translate(-50%, var(--gestureTransform));
+    }
+
+    .menuNavBar_gestureShow_start{
+        animation: gestureShow 0.2s linear;
+    }
+
+    .menuNavBar_gestureHide_start{
+        animation: gestureHide 0.2s linear;
+    }
+
+    @keyframes gestureShow {
+        from{
+            transform: translate(-50%, var(--gestureTransform));
+        }
+        to{
+            transform: translate(-50%, var(--menuShown));
+        }
+    }
+
+    @keyframes gestureHide {
+        from{
+            transform: translate(-50%, var(--gestureTransform));
+        }
+        to{
+            transform: translate(-50%, var(--menuHidden));
+        }
     }
 }
 

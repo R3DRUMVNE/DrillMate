@@ -239,16 +239,3 @@
         align-self: center;
     }
 }
-
-@media screen and (min-width: 1000px){
-    #gsCheckboxContainer{
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        flex-grow: 1;
-        column-gap: 20px;
-        row-gap: 10px;
-        margin-left: 7px;
-        margin-right: 7px;
-        align-self: auto;
-    }
-}

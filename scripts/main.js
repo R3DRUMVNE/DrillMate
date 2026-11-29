@@ -17,166 +17,9 @@ import {startTehPasModule} from "./tehpas.js";
 import {startProkachaikaModule} from "./prokachaika.js";
 
 const title = document.querySelector("#programTitle");
-const settingsInfoButton = document.querySelector("#settingsInfoButton");
 
-const version = "1.4.1";
+const version = "1.5.0";
 let mainStringList = null;
-
-const menuController = {
-    mode: {
-        desktop: false,
-        get: function () {
-            menuController.mode.desktop = window.innerWidth >= 1024;
-        }
-    },
-    module: {
-        container: document.querySelector("#moduleContainer"),
-        shown: false,
-        scrollPosY: null,
-        animation: ["module_hide", "module_show"],
-    },
-    menu: {
-        button: document.querySelector("#menuButton"),
-        container: document.querySelector("#menu"),
-        map: null,
-        shown: false,
-        selectedOption: null,
-        animation: ["menu_hide", "menu_show"],
-        create: function (withInit) {
-            if (!menuController.menu.created) {
-                for (let key in menuController.menu.map) {
-                    const menuOptionContainer = createElement(menuController.menu.container, "section", {
-                        id: key,
-                        class: "menuOption"
-                    });
-
-                    createElement(menuOptionContainer, "img", {
-                        class: "image",
-                        src: "./assets/" + key + ".svg",
-                        alt: menuController.menu.map[key].name
-                    });
-
-                    createElement(menuOptionContainer, "div", {class: "header"}, menuController.menu.map[key].name);
-
-                    createElement(menuOptionContainer, "div", {class: "description"}, menuController.menu.map[key].description);
-
-                    menuOptionContainer.onclick = function () {
-                        addons.clear();
-                        loadModule(this, addons.list, menuController.mode.desktop).then();
-                    }
-                }
-                menuController.menu.created = true;
-                withInit ? menuController.init(menuController.menu).then() : null;
-            }
-        },
-        toggle: function () {
-            if (menuController.menu.shown) {
-                menuController.menu.button.classList.remove("menuButton_active");
-                menuController.hide(menuController.menu).then(() => {
-                    menuController.show(menuController.module).then();
-                    window.scrollTo(0, menuController.module.scrollPosY);
-                });
-            } else {
-                menuController.menu.button.classList.add("menuButton_active");
-                menuController.module.scrollPosY = window.scrollY;
-                menuController.hide(menuController.module).then(() => {
-                    window.scrollTo(0, 0);
-                    menuController.show(menuController.menu).then();
-                });
-            }
-        },
-        selectOption: function (optionContainer) {
-            isExists(menuController.menu.selectedOption) ? menuController.menu.selectedOption.classList.remove("menuOption_active") : null;
-            menuController.menu.selectedOption = optionContainer;
-            menuController.menu.selectedOption.classList.add("menuOption_active");
-        }
-    },
-    gesture: {
-        startX: null,
-        startY: null,
-        endX: null,
-        endY: null,
-        addListener: function () {
-            if (isMobile()) {
-                document.body.addEventListener("touchstart", (e) => {
-                    if (!moduleVar.ignoreMenuControllerGestures) {
-                        menuController.gesture.startX = e.touches[0].clientX;
-                        menuController.gesture.startY = e.touches[0].clientY;
-                    }
-                    //console.log("startX: " + menuController.gesture.startX + "\nstartY: " + menuController.gesture.startY);
-                });
-                document.body.addEventListener("touchmove", (e) => {
-                    if (!moduleVar.ignoreMenuControllerGestures) {
-                        menuController.gesture.endX = e.touches[0].clientX;
-                        menuController.gesture.endY = e.touches[0].clientY;
-                    }
-                });
-                document.body.addEventListener("touchend", () => {
-                    //console.log("endX: " + menuController.gesture.endX + "\nendY: " + menuController.gesture.endY);
-                    //console.log("deltaX:" + (menuController.gesture.startX - menuController.gesture.endX) + "\ndeltaY: " + Math.abs(menuController.gesture.startY - menuController.gesture.endY));
-                    if (!moduleVar.ignoreMenuControllerGestures) {
-                        if (isExists(menuController.gesture.endX) && menuController.gesture.startX - menuController.gesture.endX > 100 && Math.abs(menuController.gesture.startY - menuController.gesture.endY) <= 60 && !menuController.menu.shown) {
-                            menuController.menu.button.onclick();
-                            //console.log(menuController.gesture.startX, menuController.gesture.endX);
-                            //console.log(Math.abs(menuController.gesture.startY - menuController.gesture.endY));
-                        } else if (menuController.gesture.startX - menuController.gesture.endX < -100 && Math.abs(menuController.gesture.startY - menuController.gesture.endY) <= 60 && menuController.menu.shown) {
-                            menuController.menu.button.onclick();
-                        }
-                    }
-                });
-            }
-        }
-    },
-    init: function (object) {
-        return new Promise((resolve) => {
-            animateElement(object.container, ["menuController_init_startAnim"], ["menuController_init_endAnim"]).then(() => {
-                object.shown = true;
-                resolve();
-            });
-        });
-    },
-    show: function (object) {
-        return new Promise((resolve) => {
-            animateElement(object.container, [object.animation[1] + "_startAnim"], [object.animation[1] + "_endAnim"]).then(() => {
-                object.shown = true;
-                resolve();
-            });
-        });
-    },
-    hide: function (object) {
-        return new Promise((resolve) => {
-            animateElement(object.container, [object.animation[0] + "_startAnim"], [object.animation[0] + "_endAnim"]).then(() => {
-                object.shown = false;
-                resolve();
-            });
-        });
-    },
-};
-
-menuController.menu.button.onclick = function () {
-    menuController.module.container.id !== "moduleContainer" ? menuController.menu.toggle() : null;
-}
-
-const addons = {
-    clear: function () {
-        for (let i in this.list) {
-            this.list[i] = null;
-        }
-    },
-    list: {
-        URLCamlock: null,
-        URLPumpModel: null,
-    }
-};
-
-function menuButtonChange(parameter) {
-    if (parameter) {
-        menuButton.classList.add("menuButtonFixed");
-    } else {
-        menuButton.classList.remove("menuButtonFixed_end");
-        menuButton.classList.remove("menuButtonFixed");
-    }
-}
 
 if ("serviceWorker" in navigator) {
     navigator.serviceWorker.ready.then((registration) => {
@@ -189,7 +32,7 @@ if ("serviceWorker" in navigator) {
             if (newSW) {
                 newSW.addEventListener("statechange", () => {
                     if (newSW.state === "installed" && !isFirstInstall) {
-                        appToast(mainStringList.updateFound, 4000).then();
+                        appToast(mainStringList.updateFound, 5000).then();
                     }
                 });
             }
@@ -203,55 +46,305 @@ document.addEventListener("DOMContentLoaded", async () => {
     appTheme_change(appSettings.keys.appTheme);
     mainStringList = await getJSONData("./objects/mainStringList.json");
     menuController.menu.map = await getJSONData("./objects/menuMap.json");
-    menuController.mode.get();
-    menuController.gesture.addListener();
-    menuButtonChange(appSettings.keys.menuButtonFixed);
+    console.log(appSettings.keys.menuGestures);
     animateElement(document.querySelector("#programHeader"), ["programHeader_startAnim"], ["programHeader_endAnim"]).then(() => {
-        checkURL();
-        appSettings.keys.menuButtonFixed ? animateElement(menuButton, ["menuButtonFixed_start"], ["menuButtonFixed_end"]).then() : null;
-        appSettings.keys.prokachaikaSaveCache && "serviceWorker" in navigator ? messageToSW({
-            key: "PROKACHAIKA_CACHE",
-            value: true
-        }).then().catch(err => console.error(err)) : null;
+        menuController.menu.checkURLBeforeCreate();
+        appSettings.keys.menuGestures ? menuController.gesture.addListener() : menuController.gesture.deleteListener();
     });
+
+    appSettings.keys.prokachaikaSaveCache && "serviceWorker" in navigator ? messageToSW({
+        key: "PROKACHAIKA_CACHE",
+        value: true
+    }).then().catch(err => console.error(err)) : null;
 });
 window.onbeforeunload = function () {
     window.scrollTo(0, 0);
 };
 
-settingsInfoButton.onclick = function () {
-    showSettingsInfo().then();
-}
-
-function checkURL() {
-    const URLParams = new URLSearchParams(window.location.search);
-    const URLModule = URLParams.get("module");
-    if (isExists(URLModule)) {
-        let moduleFound = false;
-        for (let key in menuController.menu.map) {
-            if (key === URLModule) {
-                moduleFound = true;
-                addons.list.URLCamlock = URLParams.get("camlock");
-                addons.list.URLPumpModel = URLParams.get("pumpModel");
-                menuController.menu.create(menuController.mode.desktop);
-                loadModule(menuController.menu.container.querySelector("#" + key), addons.list, true).then();
+const menuController = {
+    module: {
+        container: document.querySelector("#moduleContainer"),
+        opened: false
+    },
+    menu: {
+        button: document.querySelector("#menuButton"),
+        container: document.querySelector("#menu"),
+        map: null,
+        shown: false,
+        selectedOption: null,
+        animation: ["menu_hide", "menu_show"],
+        checkURLBeforeCreate: function () {
+            const URLParams = new URLSearchParams(window.location.search);
+            const URLModule = URLParams.get("module");
+            if (isExists(URLModule)) {
+                if (URLModule in menuController.menu.map) {
+                    addons.list.URLCamlock = URLParams.get("camlock");
+                    addons.list.URLPumpModel = URLParams.get("pumpModel");
+                    menuController.menu.create();
+                    loadModule(menuController.menu.container.querySelector("#" + URLModule), addons.list).then();
+                } else {
+                    appToast(mainStringList.moduleNotFound, 3000).then();
+                    loadDefault();
+                }
+            } else {
+                loadDefault();
             }
-        }
-        if (!moduleFound) {
-            appToast(mainStringList.moduleNotFound, 3000).then();
-            loadDefault();
-        }
-    } else {
-        loadDefault();
-    }
 
-    function loadDefault() {
-        menuController.menu.create(true);
-        menuController.mode.desktop ? loadModule(menuController.menu.container.querySelector("#schetovod"), addons.list, true).then() : null;
-    }
-}
+            function loadDefault() {
+                menuController.menu.create();
+                menuController.menu.firstLoad = true;
+                animateElement(menuController.menu.container, ["mainMenu_show_start"], ["mainMenu_show_end"]).then();
+            }
+        },
+        create: function () {
+            for (let key in menuController.menu.map) {
+                const menuOptionContainer = createElement(menuController.menu.container, "section", {
+                    id: key,
+                    class: "menuOption"
+                });
 
-export async function loadModule(optionContainer, addons, skipMenuHiding) {
+                createElement(menuOptionContainer, "img", {
+                    class: "image",
+                    src: "./assets/" + key + ".svg",
+                    alt: menuController.menu.map[key].name
+                });
+
+                createElement(menuOptionContainer, "span", {class: "header"}, menuController.menu.map[key].name);
+
+                createElement(menuOptionContainer, "span", {class: "description"}, menuController.menu.map[key].description);
+
+                menuOptionContainer.onclick = function () {
+                    addons.clear();
+                    if (menuController.menu.firstLoad) {
+                        loadModule(menuOptionContainer, addons.list).then();
+                    } else {
+                        if (menuOptionContainer !== menuController.menu.selectedOption) {
+                            menuController.menu.toggle().then(() => {
+                                loadModule(menuOptionContainer, addons.list).then();
+                            });
+                        }
+                    }
+                }
+            }
+        },
+        createAdditionalButtons: function () {
+            if (!isExists(document.querySelector(".menuHr"))) {
+                createElement(menuController.menu.container, "hr", {class: "menuHr"});
+
+                createButton({
+                    id: "settingsInfo",
+                    class: "menuOption"
+                }, function () {
+                    showSettingsInfo().then();
+                });
+
+                createButton({
+                    id: "donate",
+                    class: "menuOption"
+                }, function () {
+                    window.open("https://spasibomir.ru/pay/36185", '_blank');
+                });
+            }
+
+            function createButton(attributes, btnFunction) {
+                const btn = createElement(menuController.menu.container, "section", {
+                    ...attributes,
+                });
+                btn.addEventListener("click", btnFunction);
+                createElement(btn, "img", {
+                    class: "image",
+                    src: "./assets/" + btn.id + ".svg",
+                    alt: ""
+                });
+                createElement(btn, "span", {class: "header"}, mainStringList[btn.id]);
+            }
+        },
+        open: async function () {
+            menuController.menu.button.classList.add("menuButton_active");
+            menuController.menu.container.style.setProperty("--gestureTransform", "");
+            menuController.menu.shown = true;
+            await scrollController.disableScroll(false, true);
+        },
+        close: async function (noEnableScroll) {
+            menuController.menu.button.classList.remove("menuButton_active");
+            menuController.menu.container.style.setProperty("--gestureTransform", "");
+            menuController.menu.shown = false;
+            !noEnableScroll ? await scrollController.enableScroll() : null;
+        },
+        toggle: async function () {
+            if (menuController.menu.shown) {
+                await animateElement(menuController.menu.container, ["menuNavBar_hide_start"], ["menuNavBar_hide_end"]).then();
+                await menuController.menu.close();
+            } else {
+                await animateElement(menuController.menu.container, ["menuNavBar_show_start"], ["menuNavBar_show_end"])
+                await menuController.menu.open();
+            }
+        },
+        activateOption: function (optionContainer) {
+            isExists(menuController.menu.selectedOption) ? menuController.menu.selectedOption.classList.remove("menuOption_active") : null;
+            menuController.menu.selectedOption = optionContainer;
+            menuController.menu.selectedOption.classList.add("menuOption_active");
+        }
+    },
+    gesture: {
+        gestureStarted: false,
+        startX: null,
+        startY: null,
+        endX: null,
+        endY: null,
+        deltaX: null,
+        deltaY: null,
+        listenerFunctions: {},
+        addListener: function () {
+            if (isMobile()) {
+                menuController.gesture.listenerFunctions.touchStart = function (e) {
+                    if (!moduleVar.ignoreMenuControllerGestures && !menuController.menu.firstLoad) {
+                        menuController.gesture.startX = e.touches[0].clientX;
+                        menuController.gesture.startY = e.touches[0].clientY;
+                        //console.log("startX: " + Math.round(menuController.gesture.startX) + "; startY:" + Math.round(menuController.gesture.startY));
+                    }
+                }
+
+                menuController.gesture.listenerFunctions.touchMove = function (e) {
+                    console.log("imcg: " + !moduleVar.ignoreMenuControllerGestures + "; FL: " + !menuController.menu.firstLoad)
+                    if (!moduleVar.ignoreMenuControllerGestures && !menuController.menu.firstLoad) {
+                        menuController.gesture.endX = e.touches[0].clientX;
+                        menuController.gesture.endY = e.touches[0].clientY;
+                        menuController.gesture.deltaX = menuController.gesture.startX - menuController.gesture.endX;
+                        menuController.gesture.deltaY = menuController.gesture.startY - menuController.gesture.endY;
+                        //console.log("endX: " + Math.round(menuController.gesture.endX) + "; endY:" + Math.round(menuController.gesture.endY));
+
+                        if (document.documentElement.clientWidth < 768) {
+                            //console.log("DeltaX: " + Math.round(menuController.gesture.deltaX) + "; DeltaY: " + Math.round(menuController.gesture.deltaY));
+                            if (menuController.gesture.deltaY >= -10 && menuController.gesture.deltaY <= 10) {
+                                if (!menuController.menu.shown) {
+                                    if (menuController.gesture.deltaX >= 0 && menuController.gesture.deltaX <= menuController.menu.container.clientWidth) {
+                                        menuController.gestureStarted = true;
+                                        const gestureTransform = 100 - (menuController.gesture.deltaX / menuController.menu.container.clientWidth * 100);
+                                        //console.log("gestureTransform: opening - " + (gestureTransform));
+                                        appSettings.keys.animations ? menuController.menu.container.style.setProperty("--gestureTransform", Math.round(gestureTransform) + "%") : null;
+                                    }
+                                } else {
+                                    if (menuController.gesture.deltaX <= 0 && Math.abs(menuController.gesture.deltaX) <= menuController.menu.container.clientWidth) {
+                                        menuController.gestureStarted = true;
+                                        const gestureTransform = menuController.gesture.deltaX / menuController.menu.container.clientWidth * -100;
+                                        //console.log("gestureTransform: closing - " + (gestureTransform));
+                                        appSettings.keys.animations ? menuController.menu.container.style.setProperty("--gestureTransform", Math.round(gestureTransform) + "%") : null;
+                                    }
+                                }
+                            }
+                        } else {
+                            //console.log(">=768px | DeltaY: " + Math.round(menuController.gesture.deltaY) + "; DeltaX: " + Math.round(menuController.gesture.deltaX));
+                            if (menuController.gesture.deltaX >= -10 && menuController.gesture.deltaX <= 10) {
+                                if (!menuController.menu.shown) {
+                                    if (menuController.gesture.startY <= 54 && menuController.gesture.deltaY <= 0 && Math.abs(menuController.gesture.deltaY) <= menuController.menu.container.clientHeight) {
+                                        menuController.gestureStarted = true;
+                                        const gestureTransform = -100 + ((menuController.gesture.deltaY / menuController.menu.container.clientHeight) * -100);
+                                        //console.log("gestureTransform: opening - " + (gestureTransform));
+                                        appSettings.keys.animations ? menuController.menu.container.style.setProperty("--gestureTransform", Math.round(gestureTransform) + "%") : null;
+                                    }
+                                } else {
+                                    if (menuController.gesture.deltaY >= 0 && menuController.gesture.deltaY <= menuController.menu.container.clientHeight) {
+                                        menuController.gestureStarted = true;
+                                        const gestureTransform = menuController.gesture.deltaY / menuController.menu.container.clientHeight * -100;
+                                        //console.log("gestureTransform: closing - " + (gestureTransform));
+                                        appSettings.keys.animations ? menuController.menu.container.style.setProperty("--gestureTransform", Math.round(gestureTransform) + "%") : null;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                menuController.gesture.listenerFunctions.touchEnd = function () {
+                    if (!moduleVar.ignoreMenuControllerGestures && !menuController.menu.firstLoad) {
+                        if (menuController.gestureStarted) {
+                            if (document.documentElement.clientWidth < 768) {
+                                if (!menuController.menu.shown) {
+                                    if (menuController.gesture.deltaX >= menuController.menu.container.clientWidth * 0.25) {
+                                        animateElement(menuController.menu.container, ["menuNavBar_gestureShow_start"], ["menuNavBar_show_end"]).then(() => {
+                                            menuController.menu.open().then();
+                                        });
+                                    } else {
+                                        animateElement(menuController.menu.container, ["menuNavBar_gestureHide_start"], ["menuNavBar_hide_end"]).then(() => {
+                                            menuController.menu.close(true).then();
+                                        });
+                                    }
+                                } else {
+                                    if (menuController.gesture.deltaX <= 0 && Math.abs(menuController.gesture.deltaX) >= menuController.menu.container.clientWidth * 0.25) {
+                                        animateElement(menuController.menu.container, ["menuNavBar_gestureHide_start"], ["menuNavBar_hide_end"]).then(() => {
+                                            menuController.menu.close().then();
+                                        });
+                                    } else {
+                                        animateElement(menuController.menu.container, ["menuNavBar_gestureShow_start"], ["menuNavBar_show_end"]).then(() => {
+                                            menuController.menu.open().then();
+                                        });
+                                    }
+                                }
+                            } else {
+                                if (!menuController.menu.shown) {
+                                    if (menuController.gesture.deltaY <= 0 && Math.abs(menuController.gesture.deltaY) >= menuController.menu.container.clientHeight * 0.25) {
+                                        animateElement(menuController.menu.container, ["menuNavBar_gestureShow_start"], ["menuNavBar_show_end"]).then(() => {
+                                            menuController.menu.open().then();
+                                        });
+                                    } else {
+                                        animateElement(menuController.menu.container, ["menuNavBar_gestureHide_start"], ["menuNavBar_hide_end"]).then(() => {
+                                            menuController.menu.close(true).then();
+                                        });
+                                    }
+                                } else {
+                                    if (menuController.gesture.deltaY >= menuController.menu.container.clientHeight * 0.25) {
+                                        animateElement(menuController.menu.container, ["menuNavBar_gestureHide_start"], ["menuNavBar_hide_end"]).then(() => {
+                                            menuController.menu.close().then();
+                                        });
+                                    } else {
+                                        animateElement(menuController.menu.container, ["menuNavBar_gestureShow_start"], ["menuNavBar_show_end"]).then(() => {
+                                            menuController.menu.open().then();
+                                        });
+                                    }
+                                }
+                            }
+                            menuController.gestureStarted = false;
+                        }
+                        menuController.gesture.startX = 0;
+                        menuController.gesture.startY = 0;
+                        menuController.gesture.endX = 0;
+                        menuController.gesture.endY = 0;
+                        menuController.gesture.deltaX = 0;
+                        menuController.gesture.deltaY = 0;
+                    }
+                }
+
+                document.body.addEventListener("touchstart", menuController.gesture.listenerFunctions.touchStart);
+                document.body.addEventListener("touchmove", menuController.gesture.listenerFunctions.touchMove, {passive: false});
+                document.body.addEventListener("touchend", menuController.gesture.listenerFunctions.touchEnd);
+            }
+        },
+        deleteListener: function () {
+            document.body.removeEventListener("touchstart", menuController.gesture.listenerFunctions.touchStart);
+            document.body.removeEventListener("touchmove", menuController.gesture.listenerFunctions.touchMove, {passive: false});
+            document.body.removeEventListener("touchend", menuController.gesture.listenerFunctions.touchEnd);
+        }
+    },
+};
+
+menuController.menu.button.addEventListener("click", function () {
+    menuController.menu.toggle().then();
+});
+
+const addons = {
+    clear: function () {
+        for (let i in this.list) {
+            this.list[i] = null;
+        }
+    },
+    list: {
+        URLCamlock: null,
+        URLPumpModel: null,
+    }
+};
+
+export async function loadModule(optionContainer, addons) {
     title.innerHTML = "DrillMate - " + menuController.menu.map[optionContainer.id].name;
     linkNewStylesheet(optionContainer.id);
     linkNewStylesheet(optionContainer.id + "Adaptive");
@@ -259,48 +352,46 @@ export async function loadModule(optionContainer, addons, skipMenuHiding) {
     clearModuleVariables();
     destroyAllTempElements();
     destroyAllTimers();
-    menuController.menu.button.classList.remove("menuButton_active");
-    menuController.menu.selectOption(optionContainer);
 
-    if (skipMenuHiding) {
-        if (menuController.module.shown) {
-            menuController.hide(menuController.module).then(async () => {
-                await openModule();
-            });
-        } else {
-            await openModule();
-        }
-    } else {
-        menuController.hide(menuController.menu).then(async () => {
-            await openModule();
-        });
-    }
+    updateURL({module: optionContainer.id});
 
-    async function openModule() {
-        updateURL({module: optionContainer.id});
-        menuController.module.container.innerHTML = "";
-        switch (optionContainer.id) {
-            case "schetovod":
-                await startSchetoVodModule(menuController.module.container, menuController.menu.map[optionContainer.id].name, optionContainer.id);
-                break;
-            case "daicamlock":
-                await startDaiCamlockModule(menuController.module.container, menuController.menu.map[optionContainer.id].name, optionContainer.id, addons);
-                break;
-            case "tehpas":
-                linkNewStylesheet(optionContainer.id + "Print");
-                await startTehPasModule(menuController.module.container, menuController.menu.map[optionContainer.id].name, optionContainer.id);
-                break;
-            case "prokachaika":
-                await startProkachaikaModule(menuController.module.container, menuController.menu.map[optionContainer.id].name, optionContainer.id, addons);
-                break;
-        }
-        window.scrollTo(0, 0);
-        skipMenuHiding ? menuController.init(menuController.module).then() : menuController.show(menuController.module).then();
+    menuController.module.opened ? await animateElement(menuController.module.container, ["module_hide_start"], ["module_hide_end"]) : null;
+    menuController.module.container.innerHTML = "";
+
+    if (menuController.menu.firstLoad) {
+        await animateElement(menuController.menu.container, ["mainMenu_hide_start"], ["mainMenu_hide_end"]);
+        menuController.menu.firstLoad = false;
     }
+    menuController.menu.container.classList.replace("mainMenu", "menuNavBar");
+    menuController.menu.container.classList.replace("mainMenu_hide_end", "menuNavBar_hide_end");
+    menuController.menu.container.classList.add("menuNavBar_gesture_move");
+    menuController.menu.createAdditionalButtons();
+
+    switch (optionContainer.id) {
+        case "schetovod":
+            await startSchetoVodModule(menuController.module.container, menuController.menu.map[optionContainer.id].name, optionContainer.id);
+            break;
+        case "daicamlock":
+            await startDaiCamlockModule(menuController.module.container, menuController.menu.map[optionContainer.id].name, optionContainer.id, addons);
+            break;
+        case "tehpas":
+            linkNewStylesheet(optionContainer.id + "Print");
+            await startTehPasModule(menuController.module.container, menuController.menu.map[optionContainer.id].name, optionContainer.id);
+            break;
+        case "prokachaika":
+            await startProkachaikaModule(menuController.module.container, menuController.menu.map[optionContainer.id].name, optionContainer.id, addons);
+            break;
+    }
+    animateElement(menuController.module.container, ["module_show_start"], ["module_show_end"]).then();
+    window.scrollTo(0, 0);
+
+    menuController.menu.button.disabled = false;
+    menuController.module.opened = true;
+    menuController.menu.activateOption(optionContainer);
 }
 
 async function showSettingsInfo() {
-    scrollController.disableBodyScrolling().then();
+    scrollController.disableScroll(true).then();
     const settingsInfoContainer = createElement(document.body, "div", {
         id: "settingsInfoContainer",
         class: "unPadContainer popUp"
@@ -324,29 +415,38 @@ async function showSettingsInfo() {
     createElement(themeSelectContainer, "span", {id: "themeSelectSpan"}, mainStringList);
     const themeSelect = createElement(themeSelectContainer, "select", {id: "themeSelect"}, mainStringList);
     themeSelect.value = appSettings.keys.appTheme;
-    themeSelect.onchange = function () {
+    themeSelect.addEventListener("change", () => {
         appTheme_change(themeSelect.value);
         appSettings.set("appTheme", themeSelect.value);
-    }
+    });
 
     const animCheckbox = createSwitchContainer(settingsItems, {}, {id: "animCheckbox"}, {id: "animCheckboxLabel"}, mainStringList);
     animCheckbox.checked = appSettings.keys.animations;
-    animCheckbox.onchange = function () {
+    animCheckbox.addEventListener("change", () => {
         appSettings.set("animations", animCheckbox.checked);
+    });
+
+    if (isMobile()) {
+        const menuGesturesCheckbox = createSwitchContainer(settingsItems, {}, {id: "menuGesturesCheckbox"}, {id: "menuGesturesCheckboxLabel"}, mainStringList);
+        menuGesturesCheckbox.checked = appSettings.keys.menuGestures;
+        menuGesturesCheckbox.addEventListener("change", () => {
+            appSettings.set("menuGestures", menuGesturesCheckbox.checked);
+            menuGesturesCheckbox.checked ? menuController.gesture.addListener() : menuController.gesture.deleteListener();
+        });
     }
 
     const assistantCheckbox = createSwitchContainer(settingsItems, {}, {id: "assistantCheckbox"}, {id: "assistantCheckboxLabel"}, mainStringList);
     assistantCheckbox.checked = appSettings.keys.assistant;
-    assistantCheckbox.onchange = function () {
+    assistantCheckbox.addEventListener("change", () => {
         appSettings.set("assistant", assistantCheckbox.checked);
         appToast(mainStringList.nextEntranceChanges, 3000).then();
-    }
+    });
 
     const tehpasSaveHistoryCheckbox = createSwitchContainer(settingsItems, {}, {id: "tehpasSaveHistoryCheckbox"}, {id: "tehpasSaveHistoryCheckboxLabel"}, mainStringList);
     tehpasSaveHistoryCheckbox.checked = appSettings.keys.tehpasSaveHistory;
-    tehpasSaveHistoryCheckbox.onchange = function () {
+    tehpasSaveHistoryCheckbox.addEventListener("change", () => {
         appSettings.set("tehpasSaveHistory", tehpasSaveHistoryCheckbox.checked);
-    }
+    });
 
     const prokachaikaSaveCacheCheckbox = createSwitchContainer(settingsItems, {}, {id: "prokachaikaSaveCacheCheckbox"}, {id: "prokachaikaSaveCacheCheckboxLabel"}, mainStringList);
     prokachaikaSaveCacheCheckbox.checked = appSettings.keys.prokachaikaSaveCache;
@@ -357,42 +457,31 @@ async function showSettingsInfo() {
         appSettings.set("prokachaikaSaveCache", prokachaikaSaveCacheCheckbox.checked);
     });
 
-    if (isMobile()) {
-        const menuButtonFixedCheckbox = createSwitchContainer(settingsItems, {}, {id: "menuButtonFixedCheckbox"}, {id: "menuButtonFixedCheckboxLabel"}, mainStringList);
-        menuButtonFixedCheckbox.checked = appSettings.keys.menuButtonFixed;
-        menuButtonFixedCheckbox.onchange = function () {
-            appSettings.set("menuButtonFixed", menuButtonFixedCheckbox.checked);
-            animateElement(menuButton, ["menuButtonFixed_start"], ["menuButtonFixed_end"]).then(() => {
-                menuButtonChange(appSettings.keys.menuButtonFixed);
-            });
-        }
-    }
-
     const bugButton = createElement(itemsContainer, "button", {id: "bugButton", class: "iconButton"}, mainStringList);
     createElement(bugButton, "img", {id: "bugButtonImg", src: "./assets/bugReport.svg"});
-    bugButton.onclick = function () {
+    bugButton.addEventListener("click", () => {
         animateElement(settingsInfoContainer, ["popUp_close_start"], ["popUp_close_end"]).then(() => {
             settingsInfoContainer.remove();
             showBugReport();
         });
-    }
+    });
 
     const downloadButton = createElement(itemsContainer, "button", {
         id: "downloadButton",
         class: "iconButton"
     }, mainStringList);
     createElement(downloadButton, "img", {id: "downloadButtonImg", src: "./assets/download.svg"});
-    downloadButton.onclick = function () {
+    downloadButton.addEventListener("click", () => {
         window.open("https://github.com/R3DRUMVNE/DrillMate/wiki", '_blank');
-    }
+    });
 
     const closeButton = createElement(itemsContainer, "button", {id: "closeButton"}, mainStringList);
-    closeButton.onclick = function () {
+    closeButton.addEventListener("click", () => {
+        scrollController.disableScroll(false, true);
         animateElement(settingsInfoContainer, ["popUp_close_start"], ["popUp_close_end"]).then(() => {
-            scrollController.enableBodyScrolling().then();
             settingsInfoContainer.remove();
         });
-    }
+    });
     animateElement(settingsInfoContainer, ["popUp_open_start"], ["popUp_open_end"]).then();
 }
 
@@ -428,7 +517,7 @@ function showBugReport() {
     const closeButton = createElement(itemsContainer, "button", {id: "closeButton"}, mainStringList);
     closeButton.onclick = function () {
         animateElement(bugReportContainer, ["popUp_close_start"], ["popUp_close_end"]).then(() => {
-            scrollController.enableBodyScrolling().then();
+            scrollController.disableScroll(false, true).then();
             bugReportContainer.remove();
         });
     }
