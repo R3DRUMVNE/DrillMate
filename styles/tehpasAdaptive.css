@@ -9,10 +9,10 @@
         display: grid;
         gap: 10px;
         grid-template-columns: 1fr 1fr;
-        grid-template-rows: auto auto;
         grid-template-areas:
         "headerUploadButton headerUploadButton"
-        "openFileButton saveFileButton";
+        "openFileButton saveFileButton"
+        "passportExampleButton passportExampleButton";
     }
 
     #generalInfoBlockItems,
@@ -68,10 +68,10 @@
     #controlsDiv{
         display: grid;
         gap: 10px;
-        grid-template-columns: 3fr 2fr 2fr;
-        grid-template-rows: auto;
+        grid-template-columns: 1fr 1fr;
         grid-template-areas:
-        "headerUploadButton openFileButton saveFileButton";
+        "passportExampleButton headerUploadButton"
+        "openFileButton saveFileButton";
     }
 
     #generalInfoBlockItems{
@@ -163,12 +163,12 @@
         display: grid;
         gap: 10px;
         grid-template-columns: 1fr 1fr;
-        grid-template-rows: auto auto auto auto auto;
         grid-template-areas:
             "moduleHeader moduleHeader"
             "controlsDiv controlsDiv"
             "generalInfoBlockItems wellParamsBlockItems"
-            "wbBlockItems rbBlockItems"
+            "wbBlock wbBlock"
+            "rbBlock rbBlock"
             "geoSectionContainer geoSectionContainer"
             "printControlContainer printControlContainer";
     }
@@ -176,10 +176,10 @@
     #controlsDiv{
         display: grid;
         gap: 10px;
-        grid-template-columns: 3fr 2fr 2fr;
+        grid-template-columns: 1fr 1fr 1fr 1fr;
         grid-template-rows: auto;
         grid-template-areas:
-        "headerUploadButton openFileButton saveFileButton";
+        "passportExampleButton headerUploadButton openFileButton saveFileButton";
     }
 
     #generalInfoBlockItems,
@@ -204,12 +204,13 @@
         height: 100%;
     }
     #wb{
-        height: 100%;
+        height: 300px;
     }
-
-    #pump,
-    #extraRecommend{
+    #pump{
         height: 150px;
+    }
+    #extraRecommend{
+        height: 200px;
     }
 
     #layersContainer{
@@ -217,6 +218,13 @@
         display: grid;
         grid-gap: 10px;
         grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    }
+
+    #gsCheckboxContainer,
+    #wbBlockCheckboxContainer{
+        display: grid;
+        gap: 10px;
+        grid-template-columns: 1fr 1fr;
     }
 
     .blockCheckboxContainer{
@@ -233,9 +241,5 @@
     #printCheckboxContainer{
         align-self: center;
         margin: 0 !important;
-    }
-
-    #gsCheckboxContainer{
-        align-self: center;
     }
 }

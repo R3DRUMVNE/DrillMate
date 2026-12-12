@@ -232,3 +232,40 @@ span {
 .breakBefore{
     page-break-before: always !important;
 }
+
+/*=================passportGeoDrawClasses=================*/
+
+td.casing{
+    background-color: DarkBlue !important;
+}
+
+td.filter{
+    background-color: SlateGray !important;
+}
+
+td.intakePipe{
+    background-color: black !important;
+}
+
+td.pump{
+    background-color: orange !important;
+}
+
+td.void{
+    background-color: white !important;
+}
+
+td.staticLevel{
+    background-color: dodgerblue !important;
+}
+
+td.dynamicLevel{
+    background-color: dodgerblue !important;
+    background-image: repeating-linear-gradient(
+            45deg,
+            transparent,
+            transparent 5px,
+            rgba(0, 0, 0, 0.3) 5px,
+            rgba(0, 0, 0, 0.3) 10px
+    );
+}

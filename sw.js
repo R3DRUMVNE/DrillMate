@@ -1,6 +1,6 @@
 const CACHES = [
     {
-        name: "drillmate_Cache(sw-1.5.0)",
+        name: "drillmate_Cache(sw-1.5.1)",
         list: [
             ".",
             "./index.html",

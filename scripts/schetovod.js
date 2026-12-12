@@ -2,7 +2,7 @@ import {
     createModuleHeader,
     tryFormatToNumber,
     appToast,
-    filterValueByNumber, getJSONData, animateElement, appSettings_get, createElement, randomInt, createSwitchContainer,
+    filterValueByNumber, getJSONData, animateElement, appSettings_get, createElement, createSwitchContainer, shuffle,
     isExists
 } from "./moduleScripts/jointScripts.js";
 import {destroyTimer, setTimer, moduleVar} from "./moduleScripts/buffer.js";
@@ -182,9 +182,7 @@ function realtimeCalculate(button) {
         button.setAttribute("started", "false");
 
         if(moduleVar.assistant.sayResult){
-            moduleVar.assistant.sayResult(60000).then(() => {
-                moduleVar.assistant.sayPhrasesPeriodically(moduleVar.assistant.phrases.facts, 7000);
-            });
+            moduleVar.assistant.sayResult(60000);
         }
     }
 }
@@ -197,9 +195,7 @@ function standardCalculate() {
         if (seconds > 0) {
             showFlowRate(seconds);
             if(moduleVar.assistant.sayResult) {
-                moduleVar.assistant.sayResult(60000).then(() => {
-                    moduleVar.assistant.sayPhrasesPeriodically(moduleVar.assistant.phrases.facts, 7000);
-                });
+                moduleVar.assistant.sayResult(60000);
             }
         }
     }
@@ -242,7 +238,7 @@ async function createAssistantBlock(container) {
     moduleVar.assistant.phrases = await getJSONData("./objects/assistantPhrases.json");
     moduleVar.assistant.stopSaying = function () {
         destroyTimer("letterInterval");
-        destroyTimer("sayPhrases");
+        destroyTimer("phrasesDelay");
     }
     moduleVar.assistant.sayPhrase = function (text, emotion, nextOperationDelay) {
         moduleVar.assistant.stopSaying();
@@ -253,8 +249,8 @@ async function createAssistantBlock(container) {
             setTimer("letterInterval", setInterval(() => {
                 if (i === text.length) {
                     destroyTimer("letterInterval");
-                    setTimer("sayPhrases", setTimeout(() => {
-                        resolve(true);
+                    setTimer("phrasesDelay", setTimeout(() => {
+                        resolve();
                     }, nextOperationDelay));
                 } else {
                     this.text.innerHTML += text[i];
@@ -263,34 +259,41 @@ async function createAssistantBlock(container) {
             }, 30));
         });
     };
-    moduleVar.assistant.sayPhrasesPeriodically = function (phrasesObj, delay, prevPhraseID) {
-        destroyTimer("sayPhrases");
-        const phraseID = randomInt(0, phrasesObj.length - 1, prevPhraseID);
+    moduleVar.assistant.sayPhrasesPeriodically = function (phrasesObj, delay) {
+        destroyTimer("phrasesDelay");
+        const shuffledPhrases = shuffle(phrasesObj);
+        let phraseID = 0;
+        sayShuffledPhrases();
 
-        moduleVar.assistant.sayPhrase(phrasesObj[phraseID].text, phrasesObj[phraseID].emotion, delay).then(() => {
-            moduleVar.assistant.sayPhrasesPeriodically(phrasesObj, delay, phraseID);
-        });
+        function sayShuffledPhrases(){
+            if(phraseID === shuffledPhrases.length - 1) {
+                moduleVar.assistant.sayPhrasesPeriodically(phrasesObj, delay);
+            } else{
+                moduleVar.assistant.sayPhrase(shuffledPhrases[phraseID].text, phrasesObj[phraseID].emotion, delay).then(() => {
+                    phraseID++;
+                    sayShuffledPhrases();
+                });
+            }
+        }
     }
     moduleVar.assistant.sayResult = function (nextOperationDelay) {
-        return new Promise((resolve) => {
             let phrase = moduleVar.assistant.phrases.error;
             if (moduleVar.flowRate.litresPerHour > 0 && moduleVar.flowRate.litresPerHour <= 400) { //bad
-                phrase = moduleVar.assistant.phrases.answer.bad[randomInt(0, moduleVar.assistant.phrases.answer.bad.length - 1)];
+                phrase = moduleVar.assistant.phrases.answer.bad[Math.floor(Math.random() * moduleVar.assistant.phrases.answer.bad.length)];
 
             } else if (moduleVar.flowRate.litresPerHour > 400 && moduleVar.flowRate.litresPerHour <= 1000) { //good
-                phrase = moduleVar.assistant.phrases.answer.good[randomInt(0, moduleVar.assistant.phrases.answer.good.length - 1)];
+                phrase = moduleVar.assistant.phrases.answer.good[Math.floor(Math.random() * moduleVar.assistant.phrases.answer.good.length)];
 
             } else if (moduleVar.flowRate.litresPerHour > 1000 && moduleVar.flowRate.litresPerHour <= 3000) { //great
-                phrase = moduleVar.assistant.phrases.answer.great[randomInt(0, moduleVar.assistant.phrases.answer.great.length - 1)];
+                phrase = moduleVar.assistant.phrases.answer.great[Math.floor(Math.random() * moduleVar.assistant.phrases.answer.great.length)];
 
             } else if (moduleVar.flowRate.litresPerHour > 3000) { //best
-                phrase = moduleVar.assistant.phrases.answer.best[randomInt(0, moduleVar.assistant.phrases.answer.best.length - 1)];
+                phrase = moduleVar.assistant.phrases.answer.best[Math.floor(Math.random() * moduleVar.assistant.phrases.answer.best.length)];
 
             }
             moduleVar.assistant.sayPhrase(phrase.text, phrase.emotion, nextOperationDelay).then(() => {
-                resolve(true);
+                moduleVar.assistant.sayPhrasesPeriodically(moduleVar.assistant.phrases.facts, 7000);
             });
-        });
     }
 
     moduleVar.assistant.sayPhrase(moduleVar.schetovodStringList["assistantText"], "default", 5000).then(() => {

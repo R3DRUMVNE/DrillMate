@@ -1,5 +1,6 @@
 {
   "browserReminder": "Для корректного отображения техпаспорта на печати рекомендуется использовать браузер Google Chrome",
+  "passportExampleButton": "Пример паспорта",
   "headerUploadLabel": "Установить шапку",
   "openFileLabel": "Открыть",
   "saveFileButton": "Сохранить",
@@ -50,6 +51,7 @@
 
   "gsBlockShowLabel": "Отображать блок",
   "gsDrawSLLabel": "Статический уровень",
+  "gsDrawDLLabel": "Динамический уровень",
   "geoSectionHeader": "Геологический разрез в месте бурения",
   "depthFromGeoLabel": "Автоглубина из разреза",
   "depthSpan": "Глубина от поверхности, м",
