@@ -9,7 +9,7 @@ import {
     share,
     singleRangeInput,
     doubleRangeInput,
-    tryFormatToNumber, isExists, updateURL, createSwitchContainer
+    tryFormatToNumber, isExists, updateURL, createSwitchContainer, shuffle
 } from "./moduleScripts/jointScripts.js";
 import {moduleVar} from "./moduleScripts/buffer.js";
 
@@ -372,7 +372,7 @@ function checkPumpListVersion(pumpListChanges) {
 async function createPumpList(container, URLPumpModel) {
     const pumpListChanges = await getJSONData("./objects/pumpListChanges.json");
     moduleVar.pumpList = await getJSONData("./objects/pumpList.json");
-    moduleVar.pumpList.models = shuffleObject({...moduleVar.pumpList.models, ...pumpListChanges.added});
+    moduleVar.pumpList.models = shuffle({...moduleVar.pumpList.models, ...pumpListChanges.added});
 
     const pumpListContainer = createElement(container, "section", {id: "pumpListContainer"});
 
@@ -413,22 +413,6 @@ async function createPumpList(container, URLPumpModel) {
             const fraction = Math.pow(10, rank);
             return Math.round(Math.round(number) / fraction) * fraction;
         }
-    }
-
-    function shuffleObject(object) {
-        const keys = Object.keys(object);
-
-        for (let i = keys.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [keys[i], keys[j]] = [keys[j], keys[i]];
-        }
-
-        const shuffledObject = {};
-        keys.forEach((key) => {
-            shuffledObject[key] = object[key];
-        });
-
-        return shuffledObject;
     }
 }
 

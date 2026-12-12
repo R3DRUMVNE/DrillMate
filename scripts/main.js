@@ -18,7 +18,7 @@ import {startProkachaikaModule} from "./prokachaika.js";
 
 const title = document.querySelector("#programTitle");
 
-const version = "1.5.0";
+const version = "1.5.1";
 let mainStringList = null;
 
 if ("serviceWorker" in navigator) {
@@ -46,7 +46,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     appTheme_change(appSettings.keys.appTheme);
     mainStringList = await getJSONData("./objects/mainStringList.json");
     menuController.menu.map = await getJSONData("./objects/menuMap.json");
-    console.log(appSettings.keys.menuGestures);
     animateElement(document.querySelector("#programHeader"), ["programHeader_startAnim"], ["programHeader_endAnim"]).then(() => {
         menuController.menu.checkURLBeforeCreate();
         appSettings.keys.menuGestures ? menuController.gesture.addListener() : menuController.gesture.deleteListener();
@@ -198,6 +197,8 @@ const menuController = {
         addListener: function () {
             if (isMobile()) {
                 menuController.gesture.listenerFunctions.touchStart = function (e) {
+                    if (e.target.matches('input[type="range"]')) return;
+
                     if (!moduleVar.ignoreMenuControllerGestures && !menuController.menu.firstLoad) {
                         menuController.gesture.startX = e.touches[0].clientX;
                         menuController.gesture.startY = e.touches[0].clientY;
@@ -206,7 +207,8 @@ const menuController = {
                 }
 
                 menuController.gesture.listenerFunctions.touchMove = function (e) {
-                    console.log("imcg: " + !moduleVar.ignoreMenuControllerGestures + "; FL: " + !menuController.menu.firstLoad)
+                    if (e.target.matches('input[type="range"]')) return;
+                    
                     if (!moduleVar.ignoreMenuControllerGestures && !menuController.menu.firstLoad) {
                         menuController.gesture.endX = e.touches[0].clientX;
                         menuController.gesture.endY = e.touches[0].clientY;

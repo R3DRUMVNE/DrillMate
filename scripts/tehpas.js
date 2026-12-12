@@ -133,6 +133,22 @@ function createInputBlocks(container) {
         //создание элементов в блоке
         const itemsContainer = createElement(blockContainer, "div", {id: blockContainer.id + "Items"});
 
+        if(block === "wellParams"){
+            const depthFromGeo = createSwitchContainer(itemsContainer, {id: "depthFromGeoContainer"}, {
+                id: "depthFromGeoCheckbox",
+                file: "cb"
+            }, {id: "depthFromGeoLabel"}, moduleVar.tehpasStringList);
+            depthFromGeo.onchange = function () {
+                const wellDepth = document.querySelector("#wellDepth");
+                if (depthFromGeo.checked) {
+                    wellDepth.setAttribute("disabled", "");
+                    wellDepth.value = document.querySelector("#layersContainer").lastElementChild.children[2].children[1].value;
+                } else {
+                    wellDepth.removeAttribute("disabled", "");
+                }
+            }
+        }
+
         let inputContainer;
         moduleVar.passportMap[block].elements.forEach((element) => {
             //создание чекбокса у элемента
@@ -164,33 +180,19 @@ function createInputBlocks(container) {
                 file: "inp",
                 ...element.attributes
             }, moduleVar.tehpasStringList);
-            if (input.id === "wellDepth") {
-                const depthFromGeo = createSwitchContainer(itemsContainer, {id: "depthFromGeoContainer"}, {
-                    id: "depthFromGeoCheckbox",
-                    file: "cb"
-                }, {id: "depthFromGeoLabel"}, moduleVar.tehpasStringList);
-                depthFromGeo.onchange = function () {
-                    if (depthFromGeo.checked) {
-                        input.setAttribute("disabled", "");
-                        input.value = document.querySelector("#layersContainer").lastElementChild.children[2].children[1].value;
-                    } else {
-                        input.removeAttribute("disabled", "");
-                    }
-                }
-            }
 
             input.type !== "datetime-local" ? input.placeholder = moduleVar.tehpasStringList[element.attributes.id + "Hint"] : null;
             inputContainer.id = input.id + "Container";
         });
     }
 
-    document.querySelector("#wellType").onchange = function () {
+    document.querySelector("#wellType").addEventListener("change", function () {
         document.querySelector("#dynamicLevelCheckbox").checked = !(document.querySelector("#wellType").value === "abyss" || document.querySelector("#wellType").value === "abyssNeedle");
         changeWellConstructionOptions(true);
-    }
+    });
     document.querySelector("#wellType").dispatchEvent(new Event('change'));
 
-    document.querySelector("#startWork").oninput = function () {
+    document.querySelector("#startWork").addEventListener("input", function () {
         if (document.querySelector("#endWork").value === "") {
             const startDate = new Date(document.querySelector("#startWork").value);
             const endDate = new Date(startDate);
@@ -198,7 +200,17 @@ function createInputBlocks(container) {
             const tzOffset = (new Date()).getTimezoneOffset() * 60000;
             document.querySelector("#endWork").value = (new Date(endDate - tzOffset)).toISOString().slice(0, -1);
         }
-    }
+    });
+
+    document.querySelector("#dynamicLevelCheckbox").addEventListener("change", function () {
+        const gsDrawSLCheckbox = document.querySelector("#gsDrawSLCheckbox"), gsDrawDLCheckbox = document.querySelector("#gsDrawDLCheckbox");
+        if(this.checked && gsDrawSLCheckbox.checked) {
+            gsDrawDLCheckbox.disabled = false;
+        } else{
+            gsDrawDLCheckbox.disabled = true;
+            gsDrawDLCheckbox.checked = false;
+        }
+    })
 }
 
 function createFormPassportButton(container) {
@@ -427,7 +439,8 @@ function createSignaturesTable(container) {
 }
 
 function createGeoSectionTable(container) {
-    let error = false;
+    let error = false, levelHere;
+    const gsDrawSLCb = document.querySelector("#gsDrawSLCheckbox").checked, gsDrawDLCb = document.querySelector("#dynamicLevelCheckbox").checked && document.querySelector("#gsDrawDLCheckbox").checked;
     const gsTable = createElement(container, "table", {id: "gsTable"});
     if (document.querySelector("#gsBlockToNextPageCheckbox").checked) {
         gsTable.className = "breakBefore";
@@ -453,29 +466,38 @@ function createGeoSectionTable(container) {
     const wellScheme = ["firstCasing", "firstCasingVoid", "firstWaterIntakePipe", "waterIntakePipeVoid", "secondWaterIntakePipe", "secondCasingVoid", "secondCasing"];
 
     const staticLevelNum = tryFormatToNumber(document.querySelector("#staticLevel").value);
+    const dynamicLevelNum = tryFormatToNumber(document.querySelector("#dynamicLevel").value);
     const lastDepth = tryFormatToNumber(layersContainer.lastElementChild.querySelector("#endDepth").value);
 
-    if (staticLevelNum === false && document.querySelector("#gsDrawSLCheckbox").checked) {
-        return "Параметры скважины: Статический уровень должен быть записан числом!";
+    if(gsDrawSLCb){
+        if (staticLevelNum === false) return "Параметры скважины: Статический уровень должен быть записан числом!";
+        else if (lastDepth === false || staticLevelNum >= lastDepth) return "Геологический разрез: Статический уровень больше конечной глубины последнего слоя!";
     }
 
-    if ((lastDepth === false || staticLevelNum >= lastDepth) && document.querySelector("#gsDrawSLCheckbox").checked) {
-        return "Геологический разрез: Статический уровень больше конечной глубины последнего слоя!";
+    if(gsDrawDLCb && gsDrawSLCb){
+        if (dynamicLevelNum === false) return "Параметры скважины: Динамический уровень должен быть записан числом!";
+        else if (staticLevelNum >= dynamicLevelNum) return "Параметры скважины: Динамический уровень не должен быть меньше или равен статическому!";
+        else if (lastDepth === false || dynamicLevelNum >= lastDepth) return "Геологический разрез: Динамический уровень больше конечной глубины последнего слоя!";
     }
 
     for (let i = 0; i < layersContainer.children.length; i++) {
         const startDepthNum = tryFormatToNumber(layersContainer.children[i].querySelector("#startDepth").value);
         const endDepthNum = tryFormatToNumber(layersContainer.children[i].querySelector("#endDepth").value);
         if (startDepthNum !== false && endDepthNum !== false) {
-            if (document.querySelector("#gsDrawSLCheckbox").checked) {
-                if (staticLevelNum >= startDepthNum && staticLevelNum < endDepthNum) {
-                    addRow(gsTable, layersContainer, i, startDepthNum, staticLevelNum);
-                    addRow(gsTable, layersContainer, i, staticLevelNum, endDepthNum);
-                } else {
-                    addRow(gsTable, layersContainer, i, startDepthNum, endDepthNum);
-                }
-            } else {
-                addRow(gsTable, layersContainer, i, startDepthNum, endDepthNum);
+            if(endDepthNum <= startDepthNum) return "Геологический разрез: В одном из слоёв начальная глубина слоя больше или равна конечной!";
+            let depths = [startDepthNum, endDepthNum];
+            if (gsDrawSLCb && staticLevelNum >= startDepthNum && staticLevelNum < endDepthNum) {
+                if(staticLevelNum !== startDepthNum) depths.push(staticLevelNum);
+            }
+            if (gsDrawDLCb && dynamicLevelNum >= startDepthNum && dynamicLevelNum < endDepthNum){
+                if(dynamicLevelNum !== startDepthNum) depths.push(dynamicLevelNum);
+            }
+            depths.sort((a, b) => a - b);
+
+            for(let k = 0; k < depths.length -1; k++) {
+                if(gsDrawDLCb && depths[k] >= staticLevelNum && depths[k+1] <= dynamicLevelNum) levelHere = "dynamic";
+                else if(gsDrawSLCb && depths[k] >= staticLevelNum) levelHere = "static";
+                addRow(gsTable, layersContainer, i, depths[k], depths[k+1]);
             }
         } else {
             return "Геологический разрез: Глубина залегания в каждом слое должна быть записана числом!";
@@ -484,10 +506,11 @@ function createGeoSectionTable(container) {
 
     gsTableIdenticalRowsSpan(gsTable, 1, 9);
     gsTableIdenticalRowsSpan(gsTable, 1, 1);
-    error = drawWellConstruction(gsTable);
+    drawWellConstruction(gsTable);
 
     function addRow(table, layersContainer, i, startDepth, endDepth) {
         const tableLayerRow = table.insertRow();
+        if(levelHere) tableLayerRow.setAttribute("level", levelHere);
         for (let j = 0; j < 10; j++) {
             tableLayerRow.insertCell();
         }
@@ -504,177 +527,179 @@ function createGeoSectionTable(container) {
         tableLayerRow.cells[9].innerHTML = layersContainer.children[i].querySelector("#wellConstruction").options[layersContainer.children[i].querySelector("#wellConstruction").selectedIndex].innerHTML;
     }
 
-    return error;
-}
-
-function gsTableIdenticalRowsSpan(table, startRowNumber, cellNumber) {
-    let k;
-    for (k = startRowNumber + 1; k < table.rows.length; k++) {
-        if (table.rows[startRowNumber].cells[cellNumber].innerHTML === table.rows[k].cells[cellNumber].innerHTML) {
-            table.rows[startRowNumber].cells[cellNumber].rowSpan++;
-            table.rows[k].cells[cellNumber].remove();
+    function gsTableIdenticalRowsSpan(table, startRowNumber, cellNumber) {
+        let k;
+        for (k = startRowNumber + 1; k < table.rows.length; k++) {
+            if (table.rows[startRowNumber].cells[cellNumber].innerHTML === table.rows[k].cells[cellNumber].innerHTML) {
+                table.rows[startRowNumber].cells[cellNumber].rowSpan++;
+                table.rows[k].cells[cellNumber].remove();
+            } else {
+                break;
+            }
+        }
+        if (k < table.rows.length) {
+            gsTableIdenticalRowsSpan(table, k, cellNumber);
         } else {
-            break;
+            return 0;
         }
     }
-    if (k < table.rows.length) {
-        gsTableIdenticalRowsSpan(table, k, cellNumber);
-    } else {
-        return 0;
-    }
-}
 
-function drawWellConstruction(table) {
-    let error = false;
-
-    for (let v = 1; v < table.rows.length; v++) {
-        for (let c = 0; c < table.rows[v].cells.length; c++) {
-            switch (table.rows[v].cells[c].id) {
-                case "firstCasing":
-                    switch (table.rows[v].cells[0].id) {
-                        case "nothing":
-                            tableCellSpan(table.rows[v], c, 7);
-                            break;
-                        case "waterIntakePipe":
-                        case "filterZone":
-                            tableCellSpan(table.rows[v], c, 2);
-                            break;
-                        case "casing":
-                        case "waterIntakePipeCasing":
-                        case "submersiblePumpCasing":
-                            table.rows[v].cells[c].style.backgroundColor = "DarkBlue";
-                            break;
-                        case "filterZoneCasing":
-                        case "submersiblePumpFilterZone":
-                        case "filterZoneWaterIntakePipeCasing":
-                            table.rows[v].cells[c].style.backgroundColor = "SlateGray";
-                            break;
+    function drawWellConstruction(table) {
+        for (let v = 1; v < table.rows.length; v++) {
+            for (let c = 0; c < table.rows[v].cells.length; c++) {
+                switch (table.rows[v].cells[c].id) {
+                    case "firstCasing":
+                        switch (table.rows[v].cells[0].id) {
+                            case "nothing":
+                                tableCellSpan(table.rows[v], c, 7);
+                                break;
+                            case "waterIntakePipe":
+                            case "filterZone":
+                                tableCellSpan(table.rows[v], c, 2);
+                                break;
+                            case "casing":
+                            case "waterIntakePipeCasing":
+                            case "submersiblePumpCasing":
+                                table.rows[v].cells[c].classList.add("casing");
+                                break;
+                            case "filterZoneCasing":
+                            case "submersiblePumpFilterZone":
+                            case "filterZoneWaterIntakePipeCasing":
+                                table.rows[v].cells[c].classList.add("filter");
+                                break;
+                        }
+                        break;
+                    case "firstWaterIntakePipe":
+                        switch (table.rows[v].cells[0].id) {
+                            case "waterIntakePipe":
+                            case "waterIntakePipeCasing":
+                            case "filterZoneWaterIntakePipeCasing":
+                                table.rows[v].cells[c].classList.add("intakePipe");
+                                break;
+                            case "submersiblePumpCasing":
+                            case "submersiblePumpFilterZone":
+                                tableCellSpan(table.rows[v], c, 3);
+                                table.rows[v].cells[c].classList.add("pump");
+                                break;
+                            case "filterZone":
+                                table.rows[v].cells[c].classList.add("filter");
+                                break;
+                        }
+                        break;
+                    case "waterIntakePipeVoid": {
+                        switch (table.rows[v].cells[0].id) {
+                            case "waterIntakePipeCasing":
+                            case "waterIntakePipe":
+                            case "filterZone":
+                            case "filterZoneWaterIntakePipeCasing":
+                                drawStaticDynamicLevels(table.rows[v], table.rows[v].cells[c]);
+                                break;
+                        }
+                        break;
                     }
-                    break;
-                case "firstWaterIntakePipe":
-                    switch (table.rows[v].cells[0].id) {
-                        case "waterIntakePipe":
-                        case "waterIntakePipeCasing":
-                        case "filterZoneWaterIntakePipeCasing":
-                            table.rows[v].cells[c].style.backgroundColor = "Black";
-                            break;
-                        case "submersiblePumpCasing":
-                        case "submersiblePumpFilterZone":
-                            tableCellSpan(table.rows[v], c, 3);
-                            table.rows[v].cells[c].style.backgroundColor = "Orange";
-                            break;
-                        case "filterZone":
-                            table.rows[v].cells[c].style.backgroundColor = "SlateGray";
-                            break;
-                    }
-                    break;
-                case "waterIntakePipeVoid": {
-                    switch (table.rows[v].cells[0].id) {
-                        case "waterIntakePipeCasing":
-                        case "waterIntakePipe":
-                        case "filterZone":
-                        case "filterZoneWaterIntakePipeCasing":
-                            drawStaticLevel(table.rows[v].cells[0], table.rows[v].cells[c]);
-                            break;
-                    }
-                    break;
+                    case "secondWaterIntakePipe":
+                        switch (table.rows[v].cells[0].id) {
+                            case "waterIntakePipe":
+                            case "waterIntakePipeCasing":
+                            case "filterZoneWaterIntakePipeCasing":
+                                table.rows[v].cells[c].classList.add("intakePipe");
+                                break;
+                            case "filterZone":
+                                table.rows[v].cells[c].classList.add("filter");
+                                break;
+                        }
+                        break;
+                    case "firstCasingVoid":
+                        switch (table.rows[v].cells[0].id) {
+                            case "casing":
+                            case "filterZoneCasing":
+                                tableCellSpan(table.rows[v], c, 5);
+                                drawStaticDynamicLevels(table.rows[v], table.rows[v].cells[c]);
+                                break;
+                            case "waterIntakePipeCasing":
+                            case "submersiblePumpCasing":
+                            case "submersiblePumpFilterZone":
+                            case "filterZoneWaterIntakePipeCasing":
+                                drawStaticDynamicLevels(table.rows[v], table.rows[v].cells[c]);
+                                break;
+                        }
+                        break;
+                    case "secondCasingVoid":
+                        switch (table.rows[v].cells[0].id) {
+                            case "waterIntakePipe":
+                            case "filterZone":
+                                tableCellSpan(table.rows[v], c, 2);
+                                break;
+                            case "waterIntakePipeCasing":
+                            case "submersiblePumpCasing":
+                            case "submersiblePumpFilterZone":
+                            case "filterZoneWaterIntakePipeCasing":
+                                drawStaticDynamicLevels(table.rows[v], table.rows[v].cells[c]);
+                                break;
+                        }
+                        break;
+                    case "secondCasing":
+                        switch (table.rows[v].cells[0].id) {
+                            case "casing":
+                            case "waterIntakePipeCasing":
+                            case "submersiblePumpCasing":
+                                table.rows[v].cells[c].classList.add("casing");
+                                break;
+                            case "filterZoneCasing":
+                            case "submersiblePumpFilterZone":
+                            case "filterZoneWaterIntakePipeCasing":
+                                table.rows[v].cells[c].classList.add("filter");
+                                break;
+                        }
+                        break;
                 }
-                case "secondWaterIntakePipe":
-                    switch (table.rows[v].cells[0].id) {
-                        case "waterIntakePipe":
-                        case "waterIntakePipeCasing":
-                        case "filterZoneWaterIntakePipeCasing":
-                            table.rows[v].cells[c].style.backgroundColor = "Black";
-                            break;
-                        case "filterZone":
-                            table.rows[v].cells[c].style.backgroundColor = "SlateGray";
-                            break;
-                    }
-                    break;
-                case "firstCasingVoid":
-                    switch (table.rows[v].cells[0].id) {
-                        case "casing":
-                        case "filterZoneCasing":
-                            tableCellSpan(table.rows[v], c, 5);
-                            drawStaticLevel(table.rows[v].cells[0], table.rows[v].cells[c]);
-                            break;
-                        case "waterIntakePipeCasing":
-                        case "submersiblePumpCasing":
-                        case "submersiblePumpFilterZone":
-                        case "filterZoneWaterIntakePipeCasing":
-                            drawStaticLevel(table.rows[v].cells[0], table.rows[v].cells[c]);
-                            break;
-                    }
-                    break;
-                case "secondCasingVoid":
-                    switch (table.rows[v].cells[0].id) {
-                        case "waterIntakePipe":
-                        case "filterZone":
-                            tableCellSpan(table.rows[v], c, 2);
-                            break;
-                        case "waterIntakePipeCasing":
-                        case "submersiblePumpCasing":
-                        case "submersiblePumpFilterZone":
-                        case "filterZoneWaterIntakePipeCasing":
-                            drawStaticLevel(table.rows[v].cells[0], table.rows[v].cells[c]);
-                            break;
-                    }
-                    break;
-                case "secondCasing":
-                    switch (table.rows[v].cells[0].id) {
-                        case "casing":
-                        case "waterIntakePipeCasing":
-                        case "submersiblePumpCasing":
-                            table.rows[v].cells[c].style.backgroundColor = "DarkBlue";
-                            break;
-                        case "filterZoneCasing":
-                        case "submersiblePumpFilterZone":
-                        case "filterZoneWaterIntakePipeCasing":
-                            table.rows[v].cells[c].style.backgroundColor = "SlateGray";
-                            break;
-                    }
-                    break;
+            }
+        }
+
+        function tableCellSpan(row, startCellNumber, numberSpan) {
+            for (let o = startCellNumber + 1; o < startCellNumber + numberSpan; o++) {
+                row.cells[startCellNumber + 1].remove();
+            }
+            row.cells[startCellNumber].colSpan = numberSpan;
+        }
+
+        function drawStaticDynamicLevels(depthRow, wellCell){
+            if(gsDrawDLCb && depthRow.getAttribute("level") === "dynamic"){
+                wellCell.classList.add("dynamicLevel");
+            } else if(gsDrawSLCb && depthRow.getAttribute("level") === "static"){
+                wellCell.classList.add("staticLevel");
+            } else{
+                wellCell.classList.add("void");
             }
         }
     }
-
-    function tableCellSpan(row, startCellNumber, numberSpan) {
-        for (let o = startCellNumber + 1; o < startCellNumber + numberSpan; o++) {
-            row.cells[startCellNumber + 1].remove();
-        }
-        row.cells[startCellNumber].colSpan = numberSpan;
-    }
-
-    function drawStaticLevel(depthCell, cell) {
-        if (document.querySelector("#gsDrawSLCheckbox").checked) {
-            const staticLevel = tryFormatToNumber(document.querySelector("#staticLevel").value);
-            const start = tryFormatToNumber(depthCell.innerHTML.split("-")[0].trim());
-            const end = tryFormatToNumber(depthCell.innerHTML.split("-")[1].trim());
-            if (start !== false && end !== false) {
-                if (start >= staticLevel || (start >= staticLevel && end < staticLevel)) {
-                    cell.style.backgroundColor = "DodgerBlue";
-                } else {
-                    cell.style.backgroundColor = "White";
-                }
-            }
-        } else {
-            cell.style.backgroundColor = "White";
-        }
-    }
-
-
     return error;
 }
 
 function createControls(container) {
     const controlsDiv = createElement(container, "section", {id: "controlsDiv"});
 
+    const passportExampleButton = createElement(controlsDiv, "button", {id: "passportExampleButton"}, moduleVar.tehpasStringList);
+    passportExampleButton.addEventListener("click", async function () {
+        const answer = await appDialog("Внимание", "Все поля будут перезаписаны новыми значениями. Продолжить?", [{
+            text: "Да",
+            value: "yes"
+        }, {text: "Нет", value: "no"}]);
+        switch (answer) {
+            case "yes": {
+                const passportExample = await getJSONData("./objects/passportExample.json");
+                setReadedData(JSON.stringify(passportExample));
+                break;
+            }
+        }
+    });
+
     const headerUploadButton = createElement(controlsDiv, "input", {
         id: "headerUploadButton",
         type: "file",
         accept: "image/*"
     });
-    headerUploadButton.onchange = function () {
+    headerUploadButton.addEventListener("change", function () {
         if (this.value.trim() !== "") {
             const imageFile = this.files[0];
             if (imageFile.type.includes("image/")) {
@@ -695,18 +720,18 @@ function createControls(container) {
                 appAlert("Ошибка", "Файл \"" + imageFile.name + "\" не является изображением").then();
             }
         }
-    }
+    });
     const headerUploadLabel = createElement(controlsDiv, "label", {
         id: "headerUploadLabel",
         for: "headerUploadButton",
         class: "of"
     }, moduleVar.tehpasStringList);
-    headerUploadLabel.onclick = function () {
+    headerUploadLabel.addEventListener("click", function () {
         this.style.backgroundColor = appTheme_getColor("button");
-    }
+    });
 
     const openFileButton = createElement(controlsDiv, "input", {id: "openFileButton", type: "file", accept: ".tehpas"});
-    openFileButton.onchange = function () {
+    openFileButton.addEventListener("change", function () {
         if (this.value.trim() !== "") {
             const inputFile = this.files[0];
             if (inputFile.name.split(".").pop() === "tehpas") {
@@ -725,21 +750,21 @@ function createControls(container) {
                 appAlert("Ошибка", "Файл \"" + inputFile.name + "\" не имеет расширения \".tehpas\"").then();
             }
         }
-    }
+    });
     const openFileLabel = createElement(controlsDiv, "label", {
         id: "openFileLabel",
         for: "openFileButton",
         class: "of"
     }, moduleVar.tehpasStringList);
-    openFileLabel.onclick = function () {
+    openFileLabel.addEventListener("click", function () {
         this.style.backgroundColor = appTheme_getColor("button");
         moduleVar.currentFile = "";
-    }
+    });
 
     const saveButton = createElement(controlsDiv, "button", {id: "saveFileButton"}, moduleVar.tehpasStringList);
-    saveButton.onclick = function () {
+    saveButton.addEventListener("click", function () {
         showFileSaveDialog();
-    }
+    });
 }
 
 function setReadedData(JSONString) {
@@ -868,10 +893,24 @@ function createGeoSectionBlock(container) {
         id: "gsBlockToNextPageCheckbox",
         file: "cb"
     }, {id: "toNextPageCheckboxLabel"}, moduleVar.tehpasStringList);
-    createSwitchContainer(gsCheckboxContainer, {}, {
+    const gsDrawSLCheckbox = createSwitchContainer(gsCheckboxContainer, {}, {
         id: "gsDrawSLCheckbox",
         file: "cb"
     }, {id: "gsDrawSLLabel"}, moduleVar.tehpasStringList);
+    gsDrawSLCheckbox.addEventListener("change", function() {
+        const dynamicLevelCheckbox = document.querySelector("#dynamicLevelCheckbox");
+        if(this.checked && dynamicLevelCheckbox.checked) {
+            gsDrawDLCheckbox.disabled = false;
+        } else{
+            gsDrawDLCheckbox.disabled = true;
+            gsDrawDLCheckbox.checked = false;
+        }
+    });
+    const gsDrawDLCheckbox = createSwitchContainer(gsCheckboxContainer, {}, {
+        id: "gsDrawDLCheckbox",
+        file: "cb",
+        disabled: ""
+    }, {id: "gsDrawDLLabel"}, moduleVar.tehpasStringList);
 
     const itemsContainer = createElement(geoSectionContainer, "div", {id: "layersContainer", class: "itemsContainer"});
 
@@ -988,7 +1027,7 @@ function checkMinimumLayer(container) {
     }
 }
 
-function refreshDepthFromGeo(wellDepth, endDepth){
+function refreshDepthFromGeo(wellDepth, endDepth) {
     if (document.querySelector("#depthFromGeoCheckbox").checked) {
         wellDepth.value = endDepth.value;
     }

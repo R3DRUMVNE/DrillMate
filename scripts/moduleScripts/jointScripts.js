@@ -321,7 +321,7 @@ function addOptionsToSelect(select, optionsArray) {
 }
 
 export function filterValueByNumber(element) {
-    element.value !== "" ? element.value = element.value.replace(/\D/g, "") : "";
+    element.value !== "" ? element.value = element.value.replace(',', '.').replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1').replace(/^\./, '0.') : "";
 }
 
 export function createSwitchContainer(parentContainer, containerAttributes, switchAttributes, labelAttributes, stringObj) {
@@ -350,17 +350,12 @@ export class singleRangeInput {
         });
         const rangeOutput = createElement(container, "output", {for: rangeInput.id});
 
-        rangeInput.addEventListener("input", (event) => {
-            moduleVar.ignoreMenuControllerGestures = event.isTrusted;
+        rangeInput.addEventListener("input", () => {
             const rangeInputValue = tryFormatToNumber(rangeInput.value);
             rangeOutput.value = "-" + rangeInputValue.toFixed(1);
             const pMaxPx = (rangeInputValue - rangeStart) / (rangeEnd - rangeStart) * bar.clientWidth;
             selectedRange.style.width = pMaxPx + 12.5 + "px";
             rangeOutput.style.left = pMaxPx - 6 + "px";
-        });
-
-        rangeInput.addEventListener("change", () => {
-            moduleVar.ignoreMenuControllerGestures = false;
         });
 
         this.input = rangeInput;
@@ -403,8 +398,7 @@ export class doubleRangeInput {
         });
         const maxOutput = createElement(container, "output", {for: maxInput.id});
 
-        minInput.addEventListener("input", (event) => {
-            moduleVar.ignoreMenuControllerGestures = event.isTrusted;
+        minInput.addEventListener("input", () => {
             const minInputValue = tryFormatToNumber(minInput.value);
             const maxInputValue = tryFormatToNumber(maxInput.value);
             if (minInputValue - rangeStep < maxInputValue - minimalRange) {
@@ -415,12 +409,7 @@ export class doubleRangeInput {
             }
         });
 
-        minInput.addEventListener("change", () => {
-            moduleVar.ignoreMenuControllerGestures = false;
-        });
-
-        maxInput.addEventListener("input", (event) => {
-            moduleVar.ignoreMenuControllerGestures = event.isTrusted;
+        maxInput.addEventListener("input", () => {
             const minInputValue = tryFormatToNumber(minInput.value);
             const maxInputValue = tryFormatToNumber(maxInput.value);
             if (maxInputValue + rangeStep > minInputValue + minimalRange) {
@@ -429,10 +418,6 @@ export class doubleRangeInput {
             } else {
                 maxInput.value = minInputValue + minimalRange;
             }
-        });
-
-        maxInput.addEventListener("change", () => {
-            moduleVar.ignoreMenuControllerGestures = false;
         });
 
         function changeSelectedRange(minInputValue, maxInputValue) {
@@ -514,13 +499,16 @@ export function appTheme_change(selectedTheme) {
     appTheme.meta_themeColor.setAttribute("content", appTheme_getColor("primaryColor"));
 }
 
-export function randomInt(min, max, previousInt) {
-    let ok = false, randomInt;
-    while (!ok) {
-        randomInt = Math.floor(min + Math.random() * (max + 1 - min));
-        randomInt !== previousInt || !isExists(previousInt) ? ok = true : null;
+export function shuffle(collection) {
+    const isArray = Array.isArray(collection);
+    const items = isArray ? [...collection] : Object.entries(collection);
+
+    for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
     }
-    return randomInt;
+
+    return isArray ? items : Object.fromEntries(items);
 }
 
 export function isJSON(JSONString) {

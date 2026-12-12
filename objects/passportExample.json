@@ -1,0 +1,95 @@
+{
+  "fields": {
+    "passNumberCheckbox": true,
+    "passNumber": "36-2025",
+    "wellLocation": "Приморская улица, 37, городской посёлок Лебяжье, Лебяженское городское поселение, Ломоносовский район, Ленинградская область",
+    "drillMaster": "Васильев Иван Анатольевич",
+    "drillMasterContacts": "+79001234567",
+    "customer": "Печугин Олег Михайлович",
+    "customerContacts": "+79007654321",
+    "startWork": "2025-01-10T13:43",
+    "endWork": "2025-01-12T13:44",
+    "wellParamsBlockToNextPageCheckbox": false,
+    "wellType": "wellSubmersiblePump",
+    "pipesUsed": "НПВХ 125x5 и ПНД 32х3",
+    "wellDepth": "26",
+    "depthFromGeoCheckbox": true,
+    "appliedFilter": "Синтетическая сетка галунного плетения П-64",
+    "filterLength": "2",
+    "staticLevel": "17",
+    "dynamicLevelCheckbox": true,
+    "dynamicLevel": "21",
+    "flowRate": "2700",
+    "wbBlockCheckbox": true,
+    "wbBlockToNextPageCheckbox": false,
+    "wb": "Гарантийный срок на водозаборную скважину составляет два года с момента выдачи паспорта. В течение этого срока устранение неисправностей по гарантийным случаям проводятся на безвозмездной основе со стороны исполнителя.\n\nГарантийные случаи:\n1. Разгерметизация обсадной колонны;\n2. Появление механических примесей в воде в больших количествах (песка, глины);\n3. Падение дебита ниже 400л/час;\n4. Дефекты при обустройстве скважины: протечки в местах соединения труб, разгерметизация скважинного оголовка или адаптера, нарушение герметичности кессона, ошибки в подключении автоматики.\n\nНе гарантийные случаи:\n1. Наличие посторонних предметов в скважине после сдачи исполнителем заказчику;\n2. Обрыв насоса, троса или кабеля при самостоятельном монтаже/демонтаже;\n3. Сезонное, техногенное или природное падение уровня воды в скважине\n4. Изменения химического состава воды;\n5. Не согласованные изменения конструкции скважины, замена насоса, гидравлических и/или электрических схем подключения, а так же установленных настроек инженерного оборудования.\n6. Попытки ремонта, чистки или углубления скважины самостоятельно или сторонними бригадами.",
+    "rbBlockToNextPageCheckbox": false,
+    "pump": "Belamos 3JNR-45/3",
+    "extraRecommendCheckbox": false,
+    "extraRecommend": "",
+    "gsBlockShowCheckbox": true,
+    "gsBlockToNextPageCheckbox": true,
+    "gsDrawSLCheckbox": true,
+    "gsDrawDLCheckbox": true,
+    "dsPrintCheckbox": true,
+    "signaturesPrintCheckbox": true
+  },
+  "layers": [
+    {
+      "startDepth": "0",
+      "endDepth": "2",
+      "layerName": "Почва",
+      "layerColor": "Chocolate",
+      "wellConstruction": "waterIntakePipeCasing"
+    },
+    {
+      "startDepth": "2",
+      "endDepth": "4",
+      "layerName": "Глина",
+      "layerColor": "IndianRed",
+      "wellConstruction": "waterIntakePipeCasing"
+    },
+    {
+      "startDepth": "4",
+      "endDepth": "15",
+      "layerName": "Глина",
+      "layerColor": "Silver",
+      "wellConstruction": "waterIntakePipeCasing"
+    },
+    {
+      "startDepth": "15",
+      "endDepth": "19",
+      "layerName": "Суглинок",
+      "layerColor": "Silver",
+      "wellConstruction": "waterIntakePipeCasing"
+    },
+    {
+      "startDepth": "19",
+      "endDepth": "22",
+      "layerName": "Песок средней фракции",
+      "layerColor": "Silver",
+      "wellConstruction": "waterIntakePipeCasing"
+    },
+    {
+      "startDepth": "22",
+      "endDepth": "22.7",
+      "layerName": "Песок крупной фракции",
+      "layerColor": "Silver",
+      "wellConstruction": "submersiblePumpFilterZone"
+    },
+    {
+      "startDepth": "22.7",
+      "endDepth": "23",
+      "layerName": "Песок крупной фракции",
+      "layerColor": "Silver",
+      "wellConstruction": "filterZoneCasing"
+    },
+    {
+      "startDepth": "23",
+      "endDepth": "26",
+      "layerName": "Песок крупной фракции",
+      "layerColor": "Silver",
+      "wellConstruction": "casing"
+    }
+  ]
+}
