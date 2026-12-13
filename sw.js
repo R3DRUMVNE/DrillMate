@@ -1,6 +1,6 @@
 const CACHES = [
     {
-        name: "drillmate_Cache(sw-1.5.1)",
+        name: "drillmate_Cache(sw-1.5.1a)",
         list: [
             ".",
             "./index.html",
@@ -72,7 +72,8 @@ const CACHES = [
             "./assets/schetovod/assistant_default.png",
             "./assets/schetovod/assistant_happy.png",
             "./assets/schetovod/assistant_surprised.png",
-            "./objects/assistantPhrases.json"
+            "./objects/assistantPhrases.json",
+            "./assets/donate.svg"
         ],
     },
     {
