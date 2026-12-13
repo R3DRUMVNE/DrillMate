@@ -269,7 +269,7 @@ async function createAssistantBlock(container) {
             if(phraseID === shuffledPhrases.length - 1) {
                 moduleVar.assistant.sayPhrasesPeriodically(phrasesObj, delay);
             } else{
-                moduleVar.assistant.sayPhrase(shuffledPhrases[phraseID].text, phrasesObj[phraseID].emotion, delay).then(() => {
+                moduleVar.assistant.sayPhrase(shuffledPhrases[phraseID].text, shuffledPhrases[phraseID].emotion, delay).then(() => {
                     phraseID++;
                     sayShuffledPhrases();
                 });
